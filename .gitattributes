@@ -1,0 +1,25 @@
+* text=auto eol=lf
+
+# Windows scripts keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.onnx binary
+*.bin binary
+*.sqlite binary
+*.db binary
+
+# Lockfiles are text and should be diffed
+Cargo.lock text
+pnpm-lock.yaml text
+package-lock.json text
+uv.lock text

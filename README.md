@@ -1,0 +1,26 @@
+# Indexa
+
+**A premium, local-first AI knowledge workspace.**
+
+Indexa indexes the documents you already own, retrieves across them with hybrid
+search, and answers with citations — running on your machine first, with a
+self-hosted server edition planned.
+
+> **Status: pre-architecture.** This repository currently contains the license
+> foundation and the audit of prior work. The application structure will be added
+> once the architecture design is finalized.
+
+## Documentation
+
+- [Repository audit — 2026-11-29](docs/indexa-repo-audit-2026-11-29.md):
+  reuse assessment of OmniGraph, Omera, AI-Studio, MediaArchiving, BerryAI and
+  tcm-retrieval-bench.
+- Architecture design — forthcoming.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE)
+for attribution.
+
+Third-party components copied into or adapted for this repository are recorded
+in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
