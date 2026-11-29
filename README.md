@@ -7,15 +7,21 @@ search, and answers with citations — running on your machine first, with a
 self-hosted server edition planned.
 
 > **Status: pre-architecture.** This repository currently contains the license
-> foundation and the audit of prior work. The application structure will be added
-> once the architecture design is finalized.
+> foundation, the audit of prior work, and the architecture review. The
+> application structure will be added once the blocking architecture decisions
+> are approved.
 
 ## Documentation
 
 - [Repository audit — 2026-11-29](docs/indexa-repo-audit-2026-11-29.md):
   reuse assessment of OmniGraph, Omera, AI-Studio, MediaArchiving, BerryAI and
   tcm-retrieval-bench.
-- Architecture design — forthcoming.
+- [Architecture review — 2026-11-29](docs/architecture-review-2026-11-29.md):
+  feasibility review of the product architecture direction, with deep reviews of
+  Knowledge Base isolation, file identity and versioning, and the Claim–Evidence
+  model.
+- [Contributing](CONTRIBUTING.md): English-only documentation, trunk-based
+  development, commit conventions.
 
 ## License
 
