@@ -20,6 +20,8 @@ self-hosted server edition planned.
   feasibility review of the product architecture direction, with deep reviews of
   Knowledge Base isolation, file identity and versioning, and the Claim–Evidence
   model.
+- [Engineering process](docs/engineering-process.md): gates G0–G5, decision
+  records, quality budgets, and release/rollback rules.
 - [Contributing](CONTRIBUTING.md): English-only documentation, trunk-based
   development, commit conventions.
 
