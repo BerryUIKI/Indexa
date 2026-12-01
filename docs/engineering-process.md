@@ -134,7 +134,7 @@ Telemetry is off by default. Any diagnostic upload is opt-in, redacted, and docu
 |---|---|---|
 | G0 Scope | Complete | MVP-0 approved in issue #6 |
 | G1 Decisions | Complete | ADR-002 to ADR-007 accepted; issues #1–#3 closed |
-| G2 Spikes | Not started | Issues #2, #4, #5 |
+| G2 Spikes | Complete (blocking) | S2, S7, S1, S10 passed; S4/S5/S6 remain before G4 |
 | G3 Engineering base | Not started | Issues #1, #4, #7 |
 | G4 Vertical slice | Not started | Issues #6, #7 |
 | G5 Release | Not started | To be opened |
