@@ -1,6 +1,6 @@
 # ADR-012: Server Tenancy Evolution
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-01)
 - **Date:** 2026-12-01
 - **Issue:** [#8](https://github.com/BerryUIKI/Indexa/issues/8)
 - **Related:** ADR-002 (KB metadata isolation), ADR-007 (Claim–Evidence), ADR-011 (evaluation)
@@ -164,4 +164,4 @@ benefit, and the storage cost and write complexity are unnecessary.
 
 ## Approval
 
-Proposed on 2026-12-01. This decision is binding for schema v1 once approved.
+Accepted on 2026-12-01 by the product owner in issue #8. This decision is binding for schema v1; changes require a superseding ADR.
