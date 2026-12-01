@@ -132,7 +132,7 @@ Telemetry is off by default. Any diagnostic upload is opt-in, redacted, and docu
 
 | Gate | Status | Evidence |
 |---|---|---|
-| G0 Scope | Open | Issue #6 |
+| G0 Scope | Complete | MVP-0 approved in issue #6 |
 | G1 Decisions | Complete | ADR-002 to ADR-007 accepted; issues #1–#3 closed |
 | G2 Spikes | Not started | Issues #2, #4, #5 |
 | G3 Engineering base | Not started | Issues #1, #4, #7 |

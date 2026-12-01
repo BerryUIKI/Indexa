@@ -1,6 +1,6 @@
 # MVP Scope
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-01)
 - **Date:** 2026-12-01
 - **Issue:** [#6](https://github.com/BerryUIKI/Indexa/issues/6)
 - **Related:** [Engineering Process](engineering-process.md), [Architecture Review](architecture-review-2026-11-29.md)
@@ -138,3 +138,7 @@ A user can create two isolated Knowledge Bases, import local folders in Managed 
 ## 8. Decision
 
 Approve MVP-0 as defined and defer the remaining capabilities to MVP-1 and MVP-2. Any addition to MVP-0 requires a scope change recorded on issue #6.
+
+## Approval
+
+Accepted on 2026-12-01 by the product owner in issue #6. This document is the MVP scope contract; changes require a scope decision on issue #6.
