@@ -39,7 +39,7 @@ This directory records architecture decisions that are expensive to reverse. The
 | 0005 | [Linked Storage history policy](0005-linked-storage-history.md) | Accepted | #2 |
 | 0006 | [Citation anchors and versioning](0006-citation-anchors.md) | Accepted | #2 |
 | 0007 | [Claim–Evidence model](0007-claim-evidence-model.md) | Accepted | #3 |
-| 0008 | Index consistency (outbox and generations) | Planned | #4 |
+| 0008 | [Index consistency](0008-index-consistency.md) | Accepted | #4 |
 | 0009 | Parsing stack | Planned | #5 |
 | 0011 | Evaluation baseline | Planned | #7 |
 | 0012 | Server tenancy evolution | Planned | #8 |
