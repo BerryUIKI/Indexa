@@ -1,6 +1,6 @@
 # ADR-003: Vector Index Isolation
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-01)
 - **Date:** 2026-12-01
 - **Issue:** [#1](https://github.com/BerryUIKI/Indexa/issues/1)
 - **Related:** ADR-002 (metadata isolation), ADR-008 (index consistency)
@@ -97,3 +97,7 @@ Revisit when any of the following holds:
 1. What is the measured collection overhead in Qdrant local mode at 100 and 500 KBs? (Spike S6.)
 2. Should the Server Edition use collection-per-KB or collection-per-tenant? (New ADR after S6.)
 3. What is the retention window for a dropped collection's snapshot before permanent deletion?
+
+## Approval
+
+Accepted on 2026-12-01 by the product owner in issue #1. This decision is binding; changing it requires a superseding ADR.

@@ -1,6 +1,6 @@
 # ADR-002: Knowledge Base Metadata Isolation
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-01)
 - **Date:** 2026-12-01
 - **Issue:** [#1](https://github.com/BerryUIKI/Indexa/issues/1)
 - **Related:** ADR-003 (vector isolation), ADR-012 (server tenancy)
@@ -135,3 +135,7 @@ Revisit option A if any of the following becomes a requirement:
 1. Is per-KB encryption at rest a near-term requirement? If yes, option A should be reconsidered before schema freeze.
 2. Should the full backup be encrypted at the file level, and who holds the key?
 3. What is the retention policy for deleted KB rows and blobs before physical purge?
+
+## Approval
+
+Accepted on 2026-12-01 by the product owner in issue #1. This decision is binding; changing it requires a superseding ADR.

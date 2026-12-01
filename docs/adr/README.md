@@ -33,8 +33,8 @@ This directory records architecture decisions that are expensive to reverse. The
 | ADR | Title | Status | Issue |
 |---|---|---|---|
 | 0001 | Single-core architecture (Tauri shell + Python core) | Reserved | — |
-| 0002 | [Knowledge Base metadata isolation](0002-kb-metadata-isolation.md) | Proposed | #1 |
-| 0003 | [Vector index isolation](0003-vector-isolation.md) | Proposed | #1 |
+| 0002 | [Knowledge Base metadata isolation](0002-kb-metadata-isolation.md) | Accepted | #1 |
+| 0003 | [Vector index isolation](0003-vector-isolation.md) | Accepted | #1 |
 | 0004 | File identity chain | Planned | #2 |
 | 0005 | Linked Storage history policy | Planned | #2 |
 | 0006 | Citation anchors and document versioning | Planned | #2 |
