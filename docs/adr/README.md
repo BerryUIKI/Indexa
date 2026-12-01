@@ -42,7 +42,7 @@ This directory records architecture decisions that are expensive to reverse. The
 | 0008 | [Index consistency](0008-index-consistency.md) | Accepted | #4 |
 | 0009 | [Parsing stack](0009-parsing-stack.md) | Accepted | #5 |
 | 0011 | Evaluation baseline | Planned | #7 |
-| 0012 | Server tenancy evolution | Planned | #8 |
+| 0012 | [Server tenancy evolution](0012-server-tenancy.md) | Proposed | #8 |
 | 0013 | Retention and purge policy | Planned | — |
 
 ADR-0001 is reserved for the single-core architecture decision referenced by the architecture review. It will be recorded before the G3 gate closes.
