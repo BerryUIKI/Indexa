@@ -1,0 +1,5 @@
+.venv-basic/
+.venv-docling/
+corpus/
+out/
+*.log
