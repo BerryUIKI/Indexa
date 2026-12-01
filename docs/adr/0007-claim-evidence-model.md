@@ -1,6 +1,6 @@
 # ADR-007: Claim–Evidence Model
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-01)
 - **Date:** 2026-12-01
 - **Issue:** [#3](https://github.com/BerryUIKI/Indexa/issues/3)
 - **Related:** ADR-006 (citation anchors), ADR-011 (evaluation), ADR-005 (history)
@@ -200,3 +200,7 @@ Rules:
 3. When should `ClaimCluster` be introduced, and what similarity method should it use?
 4. How much of the claim graph should the MVP UI expose: only citations, or an expandable evidence panel?
 5. Should user-created claims be allowed to reference AI claims without evidence, and how should they be labelled?
+
+## Approval
+
+Accepted on 2026-12-01 by the product owner in issue #3. This decision is binding; changing it requires a superseding ADR.

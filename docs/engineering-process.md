@@ -30,7 +30,7 @@ This process adapts a standard continuous-delivery flow to a local-first desktop
 
 ## 3. Gates
 
-A gate closes only when its evidence is linked in the tracking issue. Gates are sequential: G1 cannot close before G0, and implementation starts after G3.
+A gate closes only when its evidence is linked in the tracking issue. G0 and G1 may proceed in parallel; G2 depends on the decisions in G1, and implementation starts only after G3.
 
 | Gate | Question | Required evidence | Exit criteria | Linked issues |
 |---|---|---|---|---|
@@ -133,7 +133,7 @@ Telemetry is off by default. Any diagnostic upload is opt-in, redacted, and docu
 | Gate | Status | Evidence |
 |---|---|---|
 | G0 Scope | Open | Issue #6 |
-| G1 Decisions | Open | Issues #1–#3 |
+| G1 Decisions | Complete | ADR-002 to ADR-007 accepted; issues #1–#3 closed |
 | G2 Spikes | Not started | Issues #2, #4, #5 |
 | G3 Engineering base | Not started | Issues #1, #4, #7 |
 | G4 Vertical slice | Not started | Issues #6, #7 |
