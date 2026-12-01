@@ -1,0 +1,48 @@
+# Architecture Decision Records
+
+This directory records architecture decisions that are expensive to reverse. The process is defined in [Engineering Process](../engineering-process.md).
+
+## Format
+
+```text
+# ADR-NNNN: Title
+
+- Status: proposed | accepted | superseded by ADR-XXXX
+- Date:
+- Issue:
+- Related:
+
+## Context
+## Decision
+## Rationale
+## Alternatives considered
+## Consequences
+## Verification
+## Open questions
+```
+
+## Rules
+
+- Number sequentially. Do not renumber or delete an ADR.
+- An accepted ADR is not edited to change its meaning. Write a new ADR that supersedes it.
+- The issue that produced the decision links to the ADR, and the ADR links back to the issue.
+- Implementation pull requests reference the ADR they implement.
+
+## Index
+
+| ADR | Title | Status | Issue |
+|---|---|---|---|
+| 0001 | Single-core architecture (Tauri shell + Python core) | Reserved | — |
+| 0002 | [Knowledge Base metadata isolation](0002-kb-metadata-isolation.md) | Proposed | #1 |
+| 0003 | [Vector index isolation](0003-vector-isolation.md) | Proposed | #1 |
+| 0004 | File identity chain | Planned | #2 |
+| 0005 | Linked Storage history policy | Planned | #2 |
+| 0006 | Citation anchors and document versioning | Planned | #2 |
+| 0007 | Claim–Evidence model | Planned | #3 |
+| 0008 | Index consistency (outbox and generations) | Planned | #4 |
+| 0009 | Parsing stack | Planned | #5 |
+| 0011 | Evaluation baseline | Planned | #7 |
+| 0012 | Server tenancy evolution | Planned | #8 |
+| 0013 | Retention and purge policy | Planned | — |
+
+ADR-0001 is reserved for the single-core architecture decision referenced by the architecture review. It will be recorded before the G3 gate closes.
