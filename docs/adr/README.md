@@ -35,9 +35,9 @@ This directory records architecture decisions that are expensive to reverse. The
 | 0001 | Single-core architecture (Tauri shell + Python core) | Reserved | — |
 | 0002 | [Knowledge Base metadata isolation](0002-kb-metadata-isolation.md) | Accepted | #1 |
 | 0003 | [Vector index isolation](0003-vector-isolation.md) | Accepted | #1 |
-| 0004 | [File identity chain](0004-file-identity-chain.md) | Proposed | #2 |
-| 0005 | [Linked Storage history policy](0005-linked-storage-history.md) | Proposed | #2 |
-| 0006 | [Citation anchors and versioning](0006-citation-anchors.md) | Proposed | #2 |
+| 0004 | [File identity chain](0004-file-identity-chain.md) | Accepted | #2 |
+| 0005 | [Linked Storage history policy](0005-linked-storage-history.md) | Accepted | #2 |
+| 0006 | [Citation anchors and versioning](0006-citation-anchors.md) | Accepted | #2 |
 | 0007 | Claim–Evidence model | Planned | #3 |
 | 0008 | Index consistency (outbox and generations) | Planned | #4 |
 | 0009 | Parsing stack | Planned | #5 |

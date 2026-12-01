@@ -1,6 +1,6 @@
 # ADR-004: File Identity Chain
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-01)
 - **Date:** 2026-12-01
 - **Issue:** [#2](https://github.com/BerryUIKI/Indexa/issues/2)
 - **Related:** ADR-002 (metadata isolation), ADR-005 (linked history), ADR-006 (citation anchors)
@@ -127,3 +127,7 @@ active ──(content changed)──> superseded (old ContentVersion retained)
 2. For archives and email, should each entry be a Document, or should the container be one Document with attachments? The MVP may restrict to one Document per Source and expand later.
 3. What is the grace period before `missing` becomes user-visible?
 4. Should multiple hard-linked paths be shown as one Source with several locations, or as separate Sources?
+
+## Approval
+
+Accepted on 2026-12-01 by the product owner in issue #2. This decision is binding; changing it requires a superseding ADR.

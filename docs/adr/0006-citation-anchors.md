@@ -1,6 +1,6 @@
 # ADR-006: Citation Anchors and Versioning
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-01)
 - **Date:** 2026-12-01
 - **Issue:** [#2](https://github.com/BerryUIKI/Indexa/issues/2)
 - **Related:** ADR-004 (identity chain), ADR-005 (linked history), ADR-007 (Claim–Evidence)
@@ -114,3 +114,7 @@ Rules:
 2. When a re-parse produces better text, should Indexa offer to migrate citations after user confirmation, or keep them permanently bound to the original extraction?
 3. What is the maximum span length for a single evidence anchor? Very long spans complicate highlighting and verification.
 4. Should `section_path` be normalized across parsers, or stored as a per-extraction structure?
+
+## Approval
+
+Accepted on 2026-12-01 by the product owner in issue #2. This decision is binding; changing it requires a superseding ADR.

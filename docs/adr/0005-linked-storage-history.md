@@ -1,6 +1,6 @@
 # ADR-005: Linked Storage History Policy
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-01)
 - **Date:** 2026-12-01
 - **Issue:** [#2](https://github.com/BerryUIKI/Indexa/issues/2)
 - **Related:** ADR-004 (identity chain), ADR-006 (citation anchors), ADR-013 (retention)
@@ -113,3 +113,7 @@ The UI must state, in plain language, that in Linked mode:
 2. Should extracted text and snapshots be encrypted at rest per KB? This affects ADR-002's revisit condition.
 3. What is the default retention: forever, or the last N versions plus any version referenced by an artifact?
 4. How should the UI display "text-only history" versus "full snapshot history" without confusing users?
+
+## Approval
+
+Accepted on 2026-12-01 by the product owner in issue #2. This decision is binding; changing it requires a superseding ADR.
