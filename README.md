@@ -22,6 +22,8 @@ self-hosted server edition planned.
   model.
 - [Engineering process](docs/engineering-process.md): gates G0–G5, decision
   records, quality budgets, and release/rollback rules.
+- [MVP scope](docs/mvp-scope.md): MVP-0/1/2 boundaries, exit criteria, and
+  deferred capabilities.
 - [Contributing](CONTRIBUTING.md): English-only documentation, trunk-based
   development, commit conventions.
 
