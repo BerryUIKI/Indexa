@@ -11,7 +11,7 @@ import pytest
 from indexa.storage import connection as connection_module
 from indexa.storage.migrations import upgrade
 
-TENANT = "tenant-local"
+TENANT = "local"
 PRINCIPAL = "local-user"
 
 

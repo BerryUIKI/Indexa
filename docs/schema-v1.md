@@ -49,7 +49,7 @@ check it. Deferred means the constraint needs code that does not exist yet.
 |---|---|
 | ADR-002 I1 — every user-data table has `kb_id NOT NULL` | Audited (`schema_audit`) |
 | ADR-002 I2 — every reference includes `kb_id` in a composite FK | Structural + audited |
-| ADR-002 I3 — every repository method requires a `Scope` | Deferred (no repositories yet) |
+| ADR-002 I3 — every repository method requires a `Scope` | Structural (`ScopedRepository` has no unscoped constructor) + audited (`test_repositories`) |
 | ADR-002 I4 — SQL exists only in `storage/` | Audited (`test_sql_confinement`) |
 | ADR-002 I5 — cross-KB references impossible | Structural (`test_isolation`) |
 | ADR-002 I6 — deduplication never crosses KBs | Structural (`content_blobs` key) |
@@ -77,8 +77,8 @@ migration file with a comment.
 
 1. **Source location uniqueness** — ADR-004 says both "only one row per Source is
    current" and "hard links: one Source with several current locations". The schema
-   makes uniqueness per path and allows several current rows per Source. Recorded
-   in [ADR-014](adr/0014-source-location-uniqueness.md).
+   makes uniqueness per path and allows several current rows per Source. Resolved by
+   [ADR-014](adr/0014-source-location-uniqueness.md).
 2. **`content_versions` belongs to both a Source and a Document.** ADR-004 draws
    it under Source; multi-document containers require a per-document version. Both
    foreign keys exist and a composite key pins the document to its source, so the
@@ -96,12 +96,27 @@ migration file with a comment.
    migration; adding `tenant_id` to twenty existing tables is not, which is why the
    tenancy columns are reserved now and these tables are not.
 
+## Repository layer
+
+`indexa.storage.repositories` binds every read to a `Scope(tenant_id, kb_id,
+principal_id)`. The isolation guarantee comes from the class shape rather than from
+each method remembering a predicate:
+
+- Constructing a repository without a real `Scope` raises.
+- Every read goes through `_select`, which prepends `tenant_id = ? AND kb_id = ?`.
+  A subclass cannot return another KB's rows without bypassing the base class.
+- A test fails the build if a concrete repository calls `.execute(` itself.
+
+Schema v1 ships `SourceRepository` and `DocumentRepository` as read paths. Write
+methods arrive with the ingestion service that owns their transaction boundaries;
+adding them now would fix a shape before the caller exists.
+
 ## Not yet implemented
 
-Schema v1 is one part of G3. Still open in G3:
+Schema v1 and the repository base are one part of G3. Still open in G3:
 
 - OpenAPI v1 and the service boundary.
-- Repositories with a mandatory `Scope` (ADR-002 I3).
+- Write paths on the repositories, with the ingestion service that owns them.
 - Migration tests against a real pre-v1 database — there is no earlier version yet,
   so the test suite covers apply, idempotency, checksum drift, and rollback.
 - Tauri sidecar supervision: per-launch token, health check, Windows Job Objects.
