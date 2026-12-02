@@ -77,17 +77,24 @@ Rules:
 
 ## 5. Quality budgets
 
-These are targets, not measured values. Issue #7 owns the final definitions and the gold set.
+[ADR-011](adr/0011-evaluation-baseline.md) owns the metric definitions, the gold set, the corpus versioning, and the rule for turning a first measurement into a floor. This table is the summary; where the two disagree, ADR-011 wins.
 
 | Metric | MVP-0 target | Notes |
 |---|---|---|
 | Import success (1,000 documents) | ≥98% | Failures are visible and retryable |
 | Second scan of 10k files | ≤10% of the first scan | Incremental correctness is checked separately |
-| Recall@10 | ≥0.75 on the internal query set | Baseline measured first; threshold confirmed in #7 |
-| Citation resolvability | 100% | As long as the referenced version exists |
-| P95 search latency | ≤800 ms | Local machine, 100k chunks |
+| RET-1 Recall@10 | Baseline on run 1; floor from run 1 | Threshold follows ADR-011 §7.3; no absolute number before measurement |
+| CIT-1 Citation resolvability | 100% | Hard gate; as long as the referenced version exists |
+| CIT-2 Citation accuracy (micro) | ≥0.90 | Ship target; human-judged on the gold set |
+| CIT-3 Citation completeness | ≥0.95 | Ship target; human-judged on the gold set |
+| CIT-4 Faithfulness | ≥0.90 | Ship target; human-judged on the gold set |
+| CIT-5 / CIT-5b Abstention | ≥0.80 / ≤0.10 | Hard gate; a system that refuses everything must not pass |
+| LAT-1 P95 search latency | ≤800 ms | Local machine, 100k chunks |
+| LAT-2 Answer P95 | Baseline on run 1 | Depends on the answer model, which is not chosen yet |
 | Installer size | ≤500 MB excluding models | Measured by S10 |
 | Cold start / ready | ≤3 s / ≤8 s | Measured by S10 |
+
+A point estimate without a confidence interval is not accepted in a gate report. On 50 queries the 95% interval on Recall@10 is about ±0.12, so small differences between runs are noise until a paired comparison says otherwise.
 
 ## 6. Release and rollback
 
