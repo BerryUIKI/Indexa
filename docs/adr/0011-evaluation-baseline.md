@@ -1,6 +1,6 @@
 # ADR-011: Retrieval and Citation Evaluation Baseline
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-02)
 - **Date:** 2026-12-02
 - **Issue:** [#7](https://github.com/BerryUIKI/Indexa/issues/7)
 - **Related:** ADR-006 (citation anchors), ADR-007 (Claim–Evidence), ADR-008 (index consistency), ADR-009 (parsing stack), ADR-012 (tenancy)
@@ -325,4 +325,4 @@ With 50 queries, the 95% confidence interval on RET-1 is roughly ±0.12 at a poi
 
 ## Approval
 
-Proposed on 2026-12-02 in issue #7. Pending product-owner approval. Once accepted, the definitions in §2 and the thresholds in §7 become binding for MVP-0; changes require a superseding ADR or a new corpus version.
+Accepted on 2026-12-02 by the product owner in issue #7. The definitions in §2, the annotation rules in §3, the split discipline in §4, and the thresholds in §7 are binding for MVP-0. Changing any of them requires a superseding ADR or a new corpus version.

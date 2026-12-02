@@ -142,11 +142,13 @@ Telemetry is off by default. Any diagnostic upload is opt-in, redacted, and docu
 | G0 Scope | Complete | MVP-0 approved in issue #6 |
 | G1 Decisions | Complete | ADR-002 to ADR-007 accepted; issues #1–#3 closed |
 | G2 Spikes | Complete (blocking) | S2, S7, S1, S10 passed; S4/S5/S6 remain before G4 |
-| G3 Engineering base | Not started | Issues #1, #4, #7 |
+| G3 Engineering base | Not started | Issues #1, #4; ADR-011 accepted (#7) |
 | G4 Vertical slice | Not started | Issues #6, #7 |
 | G5 Release | Not started | To be opened |
 
 Phase 0 (architecture) and Phase 1 (repository audit) are complete. The architecture review is published. No application code has been written.
+
+Every pre-implementation decision is closed: ADR-002 to ADR-009, ADR-011, and ADR-012 are accepted. G3 is the next gate.
 
 ## 10. References
 

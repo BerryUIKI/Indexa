@@ -41,7 +41,7 @@ This directory records architecture decisions that are expensive to reverse. The
 | 0007 | [Claim–Evidence model](0007-claim-evidence-model.md) | Accepted | #3 |
 | 0008 | [Index consistency](0008-index-consistency.md) | Accepted | #4 |
 | 0009 | [Parsing stack](0009-parsing-stack.md) | Accepted | #5 |
-| 0011 | [Evaluation baseline](0011-evaluation-baseline.md) | Proposed | #7 |
+| 0011 | [Evaluation baseline](0011-evaluation-baseline.md) | Accepted | #7 |
 | 0012 | [Server tenancy evolution](0012-server-tenancy.md) | Accepted | #8 |
 | 0013 | Retention and purge policy | Planned | — |
 
