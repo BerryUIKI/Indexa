@@ -48,3 +48,8 @@ venv/
 *.log
 tmp/
 temp/
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm

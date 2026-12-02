@@ -1,0 +1,108 @@
+# Schema v1
+
+- **Status:** implemented 2026-12-02 on `main`
+- **Source of truth:** [`src/indexa/storage/migrations/0001_schema_v1.sql`](../src/indexa/storage/migrations/0001_schema_v1.sql)
+- **Gates:** G3 Engineering base
+
+Schema v1 turns the accepted data-model decisions into tables, keys, and
+constraints. It is the first application code in the repository.
+
+## How it is applied and checked
+
+```powershell
+uv sync --locked
+uv run pytest
+```
+
+The migration runner applies numbered `.sql` files forward only, records each
+version with a SHA-256 checksum in `schema_migrations`, and refuses to start if an
+already-applied migration was edited.
+
+At startup and in CI, the schema audit introspects `sqlite_master` and fails on any
+isolation violation. It checks the database that exists, not the migration text, so
+anything a future migration adds is audited too.
+
+## Tables
+
+| Group | Tables | ADR |
+|---|---|---|
+| Tenancy | `tenants`, `principals` | 012 |
+| Knowledge Base | `knowledge_bases` | 002, 012 |
+| Identity chain | `sources`, `source_locations`, `documents`, `content_versions`, `extractions` | 004 |
+| Index | `index_generations`, `chunks`, `index_outbox` | 008 |
+| Deduplication | `content_blobs` | 002 |
+| Claims | `claims`, `evidence_spans`, `claim_occurrences`, `claim_evidence_spans`, `claim_evidence_claims`, `claim_relations`, `inference_steps` | 007 |
+| Artifacts | `artifacts`, `artifact_versions`, `artifact_claims`, `verifications` | 007 |
+| Audit | `audit_events` | 012 |
+| Infrastructure | `schema_migrations` | — |
+
+Every table is `STRICT`. Every table that holds Knowledge Base data carries
+`tenant_id` and `kb_id`, and every reference to it is a composite foreign key over
+both columns.
+
+## Enforcement matrix
+
+Structural means the database rejects the operation. Audited means CI and startup
+check it. Deferred means the constraint needs code that does not exist yet.
+
+| Invariant | Enforcement |
+|---|---|
+| ADR-002 I1 — every user-data table has `kb_id NOT NULL` | Audited (`schema_audit`) |
+| ADR-002 I2 — every reference includes `kb_id` in a composite FK | Structural + audited |
+| ADR-002 I3 — every repository method requires a `Scope` | Deferred (no repositories yet) |
+| ADR-002 I4 — SQL exists only in `storage/` | Audited (`test_sql_confinement`) |
+| ADR-002 I5 — cross-KB references impossible | Structural (`test_isolation`) |
+| ADR-002 I6 — deduplication never crosses KBs | Structural (`content_blobs` key) |
+| ADR-002 I7 — export and deletion are scoped | Deferred |
+| ADR-002 I8 — errors do not reveal other KBs | Deferred |
+| ADR-007 C1 — AI claim records model and prompt version | Structural (`CHECK`) |
+| ADR-007 C3, C9 — evidence anchors an immutable extraction; referenced evidence cannot be deleted | Structural (`ON DELETE RESTRICT`) |
+| ADR-007 C4 — a generated claim is never rendered as a source claim | Structural (trigger on `artifact_claims`) |
+| ADR-007 C7 — artifact versions are immutable | Structural (trigger allows only `is_stale`) |
+| ADR-007 C8 — claim, evidence, and artifact share a KB | Structural (composite FKs) |
+| ADR-007 C2 — every source claim has an occurrence | Deferred (needs the ingestion order) |
+| ADR-007 C5 — contradictions are explicit | Deferred (policy, not schema) |
+| ADR-007 C6 — multi-hop conclusions have an inference step | Deferred (needs the generation pipeline) |
+| ADR-007 C10 — every published citation has a verification | Deferred (needs the rendering gate) |
+| ADR-008 S2 — every outbox row carries `kb_id` and `generation_id` | Structural |
+| ADR-008 S3 — deterministic point ids | Deferred (code, not schema) |
+| ADR-008 S5 — queries read only the active generation | Structural (partial unique index + `CHECK (is_active = 0 OR state = 'ready')`) |
+| ADR-008 S1, S4, S6, S7, S8 — commit ordering, idempotency, rebuild, reconciliation, dead letters | Deferred (worker) |
+| ADR-012 — tenant boundary and principal identity | Structural + audited |
+
+## Decisions taken while writing schema v1
+
+These are choices the ADRs left open or could not express. Each is visible in the
+migration file with a comment.
+
+1. **Source location uniqueness** — ADR-004 says both "only one row per Source is
+   current" and "hard links: one Source with several current locations". The schema
+   makes uniqueness per path and allows several current rows per Source. Recorded
+   in [ADR-014](adr/0014-source-location-uniqueness.md).
+2. **`content_versions` belongs to both a Source and a Document.** ADR-004 draws
+   it under Source; multi-document containers require a per-document version. Both
+   foreign keys exist and a composite key pins the document to its source, so the
+   two can never disagree.
+3. **`index_outbox` carries `tenant_id`.** ADR-008's DDL predates ADR-012, which
+   requires a tenant on every scoped table.
+4. **`audit_events` is tenant-scoped, not KB-scoped.** A KB deletion is itself an
+   audit event, so `kb_id` is nullable and carries no foreign key.
+5. **Deleting a Knowledge Base is two-phase.** The outbox cascades from
+   `knowledge_bases`; deleting rows first would discard a pending `drop_collection`
+   event and leak the Qdrant collection.
+6. **`grants`, `roles`, `tenant_memberships`, and `jobs` are not in schema v1.**
+   The first three are Server Edition (ADR-012); `jobs` belongs to the ingestion
+   pipeline and will be designed with it. Adding a table later is a forward
+   migration; adding `tenant_id` to twenty existing tables is not, which is why the
+   tenancy columns are reserved now and these tables are not.
+
+## Not yet implemented
+
+Schema v1 is one part of G3. Still open in G3:
+
+- OpenAPI v1 and the service boundary.
+- Repositories with a mandatory `Scope` (ADR-002 I3).
+- Migration tests against a real pre-v1 database — there is no earlier version yet,
+  so the test suite covers apply, idempotency, checksum drift, and rollback.
+- Tauri sidecar supervision: per-launch token, health check, Windows Job Objects.
+- The evaluation harness from ADR-011.

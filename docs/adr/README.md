@@ -44,5 +44,6 @@ This directory records architecture decisions that are expensive to reverse. The
 | 0011 | [Evaluation baseline](0011-evaluation-baseline.md) | Accepted | #7 |
 | 0012 | [Server tenancy evolution](0012-server-tenancy.md) | Accepted | #8 |
 | 0013 | Retention and purge policy | Planned | — |
+| 0014 | [Source location uniqueness under hard links](0014-source-location-uniqueness.md) | Proposed | #2 |
 
 ADR-0001 is reserved for the single-core architecture decision referenced by the architecture review. It will be recorded before the G3 gate closes.
