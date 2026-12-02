@@ -1,6 +1,6 @@
 # ADR-014: Source Location Uniqueness Under Hard Links
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-02)
 - **Date:** 2026-12-02
 - **Issue:** [#2](https://github.com/BerryUIKI/Indexa/issues/2) (follow-up)
 - **Related:** ADR-004 (file identity chain), ADR-002 (metadata isolation)
@@ -93,6 +93,4 @@ index that enforces the real invariant is lost.
 
 ## Approval
 
-Proposed on 2026-12-02 as part of schema v1. Pending product-owner approval. Until
-approved, ADR-004's two statements remain contradictory and this ADR records the
-resolution the schema implements.
+Accepted on 2026-12-02 by the product owner. This resolves the contradiction in ADR-004 between "only one row per Source is current" and "one Source with several current locations"; the rule in ADR-004's Edge cases section governs, and the Rules section is read as "one current row per path".
