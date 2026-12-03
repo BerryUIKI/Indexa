@@ -32,7 +32,7 @@ This directory records architecture decisions that are expensive to reverse. The
 
 | ADR | Title | Status | Issue |
 |---|---|---|---|
-| 0001 | Single-core architecture (Tauri shell + Python core) | Reserved | — |
+| 0001 | [Single-core architecture](0001-single-core-architecture.md) | Proposed | #9 |
 | 0002 | [Knowledge Base metadata isolation](0002-kb-metadata-isolation.md) | Accepted | #1 |
 | 0003 | [Vector index isolation](0003-vector-isolation.md) | Accepted | #1 |
 | 0004 | [File identity chain](0004-file-identity-chain.md) | Accepted | #2 |
@@ -47,4 +47,5 @@ This directory records architecture decisions that are expensive to reverse. The
 | 0014 | [Source location uniqueness under hard links](0014-source-location-uniqueness.md) | Accepted | #2 |
 | 0015 | [Local service boundary and HTTP API v1](0015-local-service-boundary.md) | Accepted | #9 |
 
-ADR-0001 is reserved for the single-core architecture decision referenced by the architecture review. It will be recorded before the G3 gate closes.
+ADR-0001 was reserved by the architecture review and is now recorded for the G3
+gate in issue #9. All other decisions are recorded and accepted.
