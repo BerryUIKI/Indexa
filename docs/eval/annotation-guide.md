@@ -25,6 +25,11 @@ counted in Unicode code points, plus the SHA-256 of the exact substring. A span
 whose hash does not match the document is a hard validation error. Re-hash after
 any edit; never hand-write a hash.
 
+For corpus `v1`, all 150 claims and 50 queries are anchored in the synthetic
+slice. The public documents are corpus content without gold spans until the owner
+annotates them; adding those annotations is what makes the public slice count
+towards recall and citation accuracy.
+
 ## 2. Source claims
 
 A **source claim** is one factual assertion that a reader could cite as evidence

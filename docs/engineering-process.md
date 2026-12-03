@@ -142,7 +142,7 @@ Telemetry is off by default. Any diagnostic upload is opt-in, redacted, and docu
 | G0 Scope | Complete | MVP-0 approved in issue #6 |
 | G1 Decisions | Complete | ADR-002 to ADR-007 accepted; issues #1–#3 closed |
 | G2 Spikes | Complete (blocking) | S2, S7, S1, S10 passed; S4/S5/S6 remain before G4 |
-| G3 Engineering base | Complete | Schema v1, migrations, schema audit, isolation canaries, scope-bound repositories, OpenAPI v1 with the service boundary, sidecar supervision, the evaluation harness and seeded corpus, CI on both toolchains ([schema-v1](schema-v1.md), [api-v1](api-v1.md), [desktop-supervision](desktop-supervision.md), [annotation guide](eval/annotation-guide.md)) |
+| G3 Engineering base | Complete | Schema v1, migrations, schema audit, isolation canaries, scope-bound repositories, OpenAPI v1 with the service boundary, sidecar supervision, the evaluation harness with a 50-document corpus, CI on both toolchains ([schema-v1](schema-v1.md), [api-v1](api-v1.md), [desktop-supervision](desktop-supervision.md), [annotation guide](eval/annotation-guide.md)) |
 | G4 Vertical slice | Not started | Issues #6, #7 |
 | G5 Release | Not started | To be opened |
 

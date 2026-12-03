@@ -9,8 +9,8 @@ self-hosted server edition planned.
 > **Status: engineering base (G3 complete).** Every pre-implementation decision is
 > recorded and accepted. The code so far is the data model — schema v1, migrations,
 > schema audit, Knowledge Base isolation canaries — the local HTTP API, the Tauri
-> shell that supervises the Python core, and the evaluation harness with a seeded
-> synthetic corpus. Feature work starts at G4.
+> shell that supervises the Python core, and the evaluation harness with a
+> 50-document corpus (synthetic and public slices). Feature work starts at G4.
 
 ## Documentation
 
@@ -32,7 +32,8 @@ self-hosted server edition planned.
 - [Desktop supervision](docs/desktop-supervision.md): the launch contract between
   the Tauri shell and the Python core, and the restart and cleanup guarantees.
 - [Evaluation](docs/eval/annotation-guide.md): the annotation rubric for CIT-2/3/4,
-  the [baseline policy](docs/eval/baselines/README.md), and the
+  the [baseline policy](docs/eval/baselines/README.md), the
+  [public-slice provenance](docs/eval/public-slice.md), and the
   [private-slice procedure](docs/eval/private-slice.md).
 - [MVP scope](docs/mvp-scope.md): MVP-0/1/2 boundaries, exit criteria, and
   deferred capabilities.
@@ -60,9 +61,10 @@ uv run python -m indexa_eval validate
 uv run python -m indexa_eval fingerprint
 ```
 
-`validate` checks every gold span against its document and its quote hash. The
-committed corpus currently has the synthetic slice; `score` refuses to publish a
-baseline until the public and private slices complete the manifest.
+`validate` checks every committed file against the manifest digest and every
+gold span against its document and quote hash. The committed corpus has 30
+synthetic and 20 public documents; `score` refuses to publish a baseline until
+the private slice completes the manifest.
 
 To run the local API, or to regenerate the committed contract after changing a
 route:

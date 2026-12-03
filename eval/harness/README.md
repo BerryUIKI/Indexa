@@ -6,8 +6,14 @@ and writes baseline reports.
 
 ```powershell
 uv run python -m indexa_eval validate
+uv run python -m indexa_eval public --check
 uv run python -m indexa_eval generate
 ```
+
+`validate` checks every committed file against the manifest digest, every gold
+span against its document, and the split against the 60/40 strata. `public`
+regenerates the public entries from `eval/corpus/v1/public/SOURCES.json`.
+`generate` rewrites the synthetic slice from seed `20261203`.
 
 The harness may import the product. The product must never import the harness
 (ADR-011 §6.2), which is why this is a workspace member but not a dependency of

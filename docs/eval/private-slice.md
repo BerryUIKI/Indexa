@@ -43,7 +43,13 @@ be re-verified; with it and the documents, the digests can be reproduced exactly
 - Prefer a mix: one long report, one short memo, one table-heavy PDF, one file
   with scanned or broken text, one bilingual document. The slice is most useful
   when it is not uniform.
-- Include at least three Chinese documents and at least one mixed document.
+- **Language distribution for v1: 7 Chinese, 3 mixed, 0 English.** With the
+  committed synthetic and public slices that yields exactly 24 Chinese, 30
+  English, and 6 mixed documents of 60 — the 40/50/10 target in ADR-011 §1.1. If
+  the owner's real documents cannot match it, record the actual mix and the
+  reason in the baseline report rather than quietly missing the target.
+- The private slice must be all PDF for v1: the other slices supply 15 of the 25
+  PDFs and all 25 Markdown and 10 TXT documents.
 - Nothing confidential beyond the owner's own use: the documents are hashed, not
   uploaded, but they are read by the local pipeline.
 

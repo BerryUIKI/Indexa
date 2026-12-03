@@ -1,0 +1,205 @@
+{
+  "version": "v1",
+  "documents": [
+    {
+      "document_id": "pub-01",
+      "file": "rust-book-zh-ownership.md",
+      "title": "什么是所有权？",
+      "url": "https://github.com/rust-lang-cn/book-cn/blob/master/src/ch04-01-what-is-ownership.md",
+      "licence": "Apache License 2.0 (rust-lang-cn/book-cn); first heading promoted to document title",
+      "language": "zh",
+      "format": "md",
+      "sha256": "3820fe752567adc3f6879425f1c60e21dc7cd5879060a3d0a2431112c55496ad"
+    },
+    {
+      "document_id": "pub-02",
+      "file": "rust-book-zh-enums.md",
+      "title": "定义枚举",
+      "url": "https://github.com/rust-lang-cn/book-cn/blob/master/src/ch06-01-defining-an-enum.md",
+      "licence": "Apache License 2.0 (rust-lang-cn/book-cn); first heading promoted to document title",
+      "language": "zh",
+      "format": "md",
+      "sha256": "fd2ac105a1df77a9fc8d6e62edb436f35c1c9bb68e864a1f1511e24384c86113"
+    },
+    {
+      "document_id": "pub-03",
+      "file": "rust-book-zh-traits.md",
+      "title": "trait：定义共享的行为",
+      "url": "https://github.com/rust-lang-cn/book-cn/blob/master/src/ch10-02-traits.md",
+      "licence": "Apache License 2.0 (rust-lang-cn/book-cn); first heading promoted to document title",
+      "language": "zh",
+      "format": "md",
+      "sha256": "831dd8dc97a55f9225be35a3f6f7cf420201bef47f30ea51c32ecf36badf00ea"
+    },
+    {
+      "document_id": "pub-04",
+      "file": "rust-book-zh-errors.md",
+      "title": "Result 与可恢复的错误",
+      "url": "https://github.com/rust-lang-cn/book-cn/blob/master/src/ch09-02-recoverable-errors-with-result.md",
+      "licence": "Apache License 2.0 (rust-lang-cn/book-cn); first heading promoted to document title",
+      "language": "zh",
+      "format": "md",
+      "sha256": "9ad98a9d87ea2c16b3489a6ad544ff989f8ccb40117ae913973e1ba7cf6a7067"
+    },
+    {
+      "document_id": "pub-05",
+      "file": "rust-book-zh-closures.md",
+      "title": "闭包：可以捕获环境的匿名函数",
+      "url": "https://github.com/rust-lang-cn/book-cn/blob/master/src/ch13-01-closures.md",
+      "licence": "Apache License 2.0 (rust-lang-cn/book-cn); first heading promoted to document title",
+      "language": "zh",
+      "format": "md",
+      "sha256": "e04be4a9277ecc6a2c16760a7820cd5f3216d8b0af706224c05d6417a6ebd273"
+    },
+    {
+      "document_id": "pub-06",
+      "file": "rfc9110-http-semantics.pdf",
+      "title": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.pdf",
+      "licence": "IETF Trust Legal Provisions (BCP 78): unmodified reproduction permitted",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "60b30efa1048900833d1758440247fe8ac85a3134f2327388dcb24e07d814c89"
+    },
+    {
+      "document_id": "pub-07",
+      "file": "nist-ir-7298r3-glossary.pdf",
+      "title": "NIST IR 7298 Rev. 3: Glossary of Key Information Security Terms",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ir/2019/NIST.IR.7298r3.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); attribution appreciated by NIST",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "180aa946ad759a8a814985be2b405b5fdd2eb64dc02b111bc560ffc0dd09c296"
+    },
+    {
+      "document_id": "pub-08",
+      "file": "nist-sp-800-61r3-incident-response.pdf",
+      "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); attribution appreciated by NIST",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d"
+    },
+    {
+      "document_id": "pub-09",
+      "file": "nist-sp-800-207-zero-trust.pdf",
+      "title": "NIST SP 800-207: Zero Trust Architecture",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); attribution appreciated by NIST",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "0290d6ece24874287316f4bf430fef770aa4ec08a2227c8f2c1e5b2ff975e03d"
+    },
+    {
+      "document_id": "pub-10",
+      "file": "nist-sp-800-63b-4-digital-identity.pdf",
+      "title": "NIST SP 800-63B-4: Digital Identity Guidelines: Authentication and Authenticator Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); attribution appreciated by NIST",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "d9ab89576b5ae2cfb3ba37781110788dea27a85a5079496dbfc1a79834670afd"
+    },
+    {
+      "document_id": "pub-11",
+      "file": "cdc-mmwr-7330a1.pdf",
+      "title": "Morbidity and Mortality Weekly Report, Vol. 73, No. 30",
+      "url": "https://www.cdc.gov/mmwr/volumes/73/wr/pdfs/mm7330a1-H.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); CDC is a U.S. federal agency",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "a8cf876afb31a3840feaacf3f6a008023fbfade23fb13f2aa68309ab44bdea4f"
+    },
+    {
+      "document_id": "pub-12",
+      "file": "cdc-mmwr-7333a1.pdf",
+      "title": "Morbidity and Mortality Weekly Report, Vol. 73, No. 33",
+      "url": "https://www.cdc.gov/mmwr/volumes/73/wr/pdfs/mm7333a1-H.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); CDC is a U.S. federal agency",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "e8fd7db5d65c3bf2636d69812d3bb95945250936f808bc83e73bd940ac5adda4"
+    },
+    {
+      "document_id": "pub-13",
+      "file": "cdc-mmwr-7336a1.pdf",
+      "title": "Morbidity and Mortality Weekly Report, Vol. 73, No. 36",
+      "url": "https://www.cdc.gov/mmwr/volumes/73/wr/pdfs/mm7336a1-H.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); CDC is a U.S. federal agency",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "f40127469c7eb1ba41a99dca5e6d780cb69802e2fd851da45d288a1300874410"
+    },
+    {
+      "document_id": "pub-14",
+      "file": "cdc-mmwr-7340a1.pdf",
+      "title": "Morbidity and Mortality Weekly Report, Vol. 73, No. 40",
+      "url": "https://www.cdc.gov/mmwr/volumes/73/wr/pdfs/mm7340a1-H.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); CDC is a U.S. federal agency",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "8a407eb63f65d65a9986c44199a22c7e6c54830d8a28ab4a3ccb47a9de98d0d1"
+    },
+    {
+      "document_id": "pub-15",
+      "file": "cdc-mmwr-7430a1.pdf",
+      "title": "Morbidity and Mortality Weekly Report, Vol. 74, No. 30",
+      "url": "https://www.cdc.gov/mmwr/volumes/74/wr/pdfs/mm7430a1-H.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); CDC is a U.S. federal agency",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "698efe15218477e68410ecbaed65ceeddb962dd0b11db5ec7a7904c8b33ad5eb"
+    },
+    {
+      "document_id": "pub-16",
+      "file": "cdc-mmwr-7432a1.pdf",
+      "title": "Morbidity and Mortality Weekly Report, Vol. 74, No. 32",
+      "url": "https://www.cdc.gov/mmwr/volumes/74/wr/pdfs/mm7432a1-H.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); CDC is a U.S. federal agency",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "05404abba91d129dbb57a318b25222d93513a00bc0b0c113f87368bb92c5f381"
+    },
+    {
+      "document_id": "pub-17",
+      "file": "cdc-mmwr-7434a1.pdf",
+      "title": "Morbidity and Mortality Weekly Report, Vol. 74, No. 34",
+      "url": "https://www.cdc.gov/mmwr/volumes/74/wr/pdfs/mm7434a1-H.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); CDC is a U.S. federal agency",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "046fabfdd068fc551e2dc5e05827bdd4374e0d35d04f02f1daf58a239297eec0"
+    },
+    {
+      "document_id": "pub-18",
+      "file": "cdc-mmwr-7436a1.pdf",
+      "title": "Morbidity and Mortality Weekly Report, Vol. 74, No. 36",
+      "url": "https://www.cdc.gov/mmwr/volumes/74/wr/pdfs/mm7436a1-H.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); CDC is a U.S. federal agency",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "98d38dadfeda027e1bc19fb9a8c7d23ac5f21a87249a3e82ed7b2c781b3a7178"
+    },
+    {
+      "document_id": "pub-19",
+      "file": "cdc-mmwr-7438a1.pdf",
+      "title": "Morbidity and Mortality Weekly Report, Vol. 74, No. 38",
+      "url": "https://www.cdc.gov/mmwr/volumes/74/wr/pdfs/mm7438a1-H.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); CDC is a U.S. federal agency",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "ed1e8f333afa23148daab40d7703d4ad290c0575394b3cb1593b2f0ca7250f6c"
+    },
+    {
+      "document_id": "pub-20",
+      "file": "cdc-mmwr-7440a1.pdf",
+      "title": "Morbidity and Mortality Weekly Report, Vol. 74, No. 40",
+      "url": "https://www.cdc.gov/mmwr/volumes/74/wr/pdfs/mm7440a1-H.pdf",
+      "licence": "Public domain in the United States (17 U.S.C. 105); CDC is a U.S. federal agency",
+      "language": "en",
+      "format": "pdf",
+      "sha256": "00f7a6eb6b0c0d999cd5f7580980917bdf441015847bc065b55837ca66d016e3"
+    }
+  ]
+}

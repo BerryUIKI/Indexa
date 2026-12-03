@@ -20,6 +20,7 @@ from .gold import (
     GoldError,
     composition_problems,
     document_texts,
+    file_hash,
     load_claims,
     load_manifest,
     load_queries,
@@ -30,7 +31,29 @@ from .gold import (
     validate_queries,
 )
 from .hardware import fingerprint
-from .private import PRIVATE_SLICE_TARGET, PrivateSliceError, build_entries, merge
+from .private import (
+    PRIVATE_SLICE_TARGET,
+    PrivateSliceError,
+)
+from .private import (
+    build_entries as build_private_entries,
+)
+from .private import (
+    merge as merge_private,
+)
+from .public import (
+    PublicSliceError,
+    load_sources,
+)
+from .public import (
+    build_entries as build_public_entries,
+)
+from .public import (
+    merge as merge_public,
+)
+from .public import (
+    sources_path as public_sources_path,
+)
 from .report import (
     ReportError,
     read_heldout_count,
@@ -97,6 +120,12 @@ def main(argv: list[str] | None = None) -> int:
         help="compare the manifest digests with the files instead of rewriting them",
     )
 
+    public = commands.add_parser(
+        "public", parents=[common], help="sync the public slice from SOURCES.json"
+    )
+    public.add_argument("--sources", type=Path, help="the SOURCES.json to read")
+    public.add_argument("--check", action="store_true", help="verify without writing the manifest")
+
     arguments = parser.parse_args(argv)
     root: Path = arguments.root
 
@@ -106,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
         return _validate(root, arguments.seed)
     if arguments.command == "score":
         return _score(root, arguments)
+    if arguments.command == "public":
+        return _public(root, arguments)
     if arguments.command == "private":
         return _private(root, arguments)
     if arguments.command == "fingerprint":
@@ -140,6 +171,39 @@ def _validate(root: Path, seed: int) -> int:
     errors.extend(synthetic.mismatches(root, seed))
 
     texts = document_texts(root / "corpus" / "v1", manifest)
+    for document in manifest.documents:
+        if document.path is None:
+            continue
+        path = root / "corpus" / "v1" / document.path
+        if not path.is_file():
+            errors.append(f"{document.document_id}: missing {document.path}")
+        elif file_hash(path) != document.sha256:
+            errors.append(f"{document.document_id}: {document.path} does not match its sha256")
+
+    sources_file = public_sources_path(root / "corpus")
+    if sources_file.exists():
+        try:
+            sources = load_sources(sources_file)
+        except PublicSliceError as error:
+            errors.append(str(error))
+        else:
+            in_manifest = {
+                document.document_id
+                for document in manifest.documents
+                if document.slice == "public"
+            }
+            in_sources = {source.document_id for source in sources}
+            if in_sources - in_manifest:
+                errors.append(
+                    "the manifest is missing public documents: "
+                    + ", ".join(sorted(in_sources - in_manifest))
+                )
+            if in_manifest - in_sources:
+                errors.append(
+                    "the manifest has public documents with no source: "
+                    + ", ".join(sorted(in_manifest - in_sources))
+                )
+
     claims = load_claims(root / "gold" / "v1" / "claims.jsonl")
     dev = load_queries(root / "gold" / "v1" / "queries-dev.jsonl")
     heldout = load_queries(root / "gold" / "v1" / "queries-heldout.jsonl")
@@ -226,8 +290,12 @@ def _score(root: Path, arguments: argparse.Namespace) -> int:
         card.heldout_runs = record_heldout_run(ledger, report=arguments.label)
 
     slug = re.sub(r"[^a-z0-9]+", "-", arguments.label.lower()).strip("-") or "run"
-    json_path = arguments.out_json or root / "runs" / f"{slug}.json"
-    markdown_path = arguments.out_md or root / "runs" / f"{slug}.md"
+    output_dir = root / "runs" / slug
+    json_path = arguments.out_json or output_dir / "results.json"
+    markdown_path = arguments.out_md or output_dir / "report.md"
+    if json_path.resolve() == arguments.run.resolve():
+        print("error: the report would overwrite the run file; choose another --out-json")
+        return 2
 
     floor_path = arguments.floor or root.parent / "docs" / "eval" / "baselines" / "floors.json"
     floor: dict[str, float] | None = None
@@ -269,6 +337,36 @@ def _score(root: Path, arguments: argparse.Namespace) -> int:
     return 1 if card.failed_hard_gates() or breaches else 0
 
 
+def _public(root: Path, arguments: argparse.Namespace) -> int:
+    corpus_root = root / "corpus"
+    sources_file = arguments.sources or public_sources_path(corpus_root)
+    try:
+        sources = load_sources(sources_file)
+        entries = build_public_entries(corpus_root, sources)
+    except (OSError, PublicSliceError) as error:
+        print(f"error: {error}")
+        return 2
+
+    total_bytes = sum(
+        (corpus_root / "v1" / "public" / source.file).stat().st_size for source in sources
+    )
+    print(f"{len(entries)} public documents, {total_bytes / (1024 * 1024):.1f} MiB")
+
+    if arguments.check:
+        print("ok: every public file matches its recorded digest")
+        return 0
+
+    manifest_path = corpus_root / "v1" / "MANIFEST.json"
+    try:
+        manifest = load_manifest(manifest_path)
+    except (OSError, GoldError) as error:
+        print(f"error: cannot read the manifest: {error}")
+        return 2
+    save_manifest(manifest_path, merge_public(manifest, entries))
+    print(f"updated {manifest_path}")
+    return 0
+
+
 def _private(root: Path, arguments: argparse.Namespace) -> int:
     manifest_path = arguments.manifest or root / "corpus" / "v1" / "MANIFEST.json"
     salt_path = arguments.salt_file.resolve()
@@ -295,7 +393,7 @@ def _private(root: Path, arguments: argparse.Namespace) -> int:
             return 2
 
     try:
-        entries = build_entries(
+        entries = build_private_entries(
             arguments.dir,
             salt,
             language=arguments.language,
@@ -306,7 +404,7 @@ def _private(root: Path, arguments: argparse.Namespace) -> int:
         print(f"error: {error}")
         return 2
 
-    updated = merge(manifest, entries)
+    updated = merge_private(manifest, entries)
     print(f"described {len(entries)} documents with salt {entries[0].salt_id}")
     if len(entries) != PRIVATE_SLICE_TARGET:
         print(

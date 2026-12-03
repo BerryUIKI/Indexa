@@ -10,7 +10,21 @@ are tracked by the package managers and checked in CI.
 
 _None yet._
 
-When source is reused, record for each component:
+## Evaluation corpus
+
+The public slice of the evaluation corpus (ADR-011) contains third-party
+documents. Their provenance, licences, and exact hashes are recorded in
+[`eval/corpus/v1/public/SOURCES.json`](eval/corpus/v1/public/SOURCES.json). The
+Apache-2.0 licence of this repository does not relicense them.
+
+| Source | Files | Licence |
+|---|---|---|
+| [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.pdf), IETF | `rfc9110-http-semantics.pdf` | IETF Trust Legal Provisions (BCP 78): unmodified reproduction permitted |
+| [NIST IR 7298r3](https://nvlpubs.nist.gov/nistpubs/ir/2019/NIST.IR.7298r3.pdf), [SP 800-61r3](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf), [SP 800-207](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf), [SP 800-63B-4](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf) | four PDFs | Public domain in the United States (17 U.S.C. §105); attribution appreciated by NIST |
+| [CDC *Morbidity and Mortality Weekly Report*](https://www.cdc.gov/mmwr/), vols. 73–74 | ten PDFs | Public domain in the United States (17 U.S.C. §105) |
+| [rust-lang-cn/book-cn](https://github.com/rust-lang-cn/book-cn), Chinese translation of *The Rust Programming Language* | five Markdown chapters | Apache License 2.0; first heading promoted from `##` to `#`, nothing else changed |
+
+## Recording reused source
 
 - upstream project and repository URL
 - source path and the commit or version

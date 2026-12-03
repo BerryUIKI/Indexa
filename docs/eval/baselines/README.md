@@ -79,8 +79,11 @@ Rules:
 
 | Corpus | Status | Baseline |
 |---|---|---|
-| v1 | Seeded: 30 synthetic documents, 150 claims, 50 queries | None — blocked on the public and private slices |
+| v1 | 50 documents: 30 synthetic + 20 public; 150 claims and 50 queries, all anchored in the synthetic slice | None — blocked on the private slice |
 
 The synthetic slice is committed and reproducible from seed `20261203`
-(`python -m indexa_eval generate`). Its numbers alone are not a product
-baseline: they measure the harness against clean generated text.
+(`python -m indexa_eval generate`). The public slice is committed with its source
+URLs, licences, and hashes in `eval/corpus/v1/public/SOURCES.json`. Its numbers
+alone are not a product baseline: synthetic text measures the harness, and public
+text without gold spans measures retrieval on documents no query was written for.
+The private slice supplies the last ten documents and must be all PDF.
