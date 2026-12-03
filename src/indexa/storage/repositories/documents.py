@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Sequence
 
 from indexa.storage.repositories.base import ScopedRepository
 
@@ -18,13 +19,26 @@ class DocumentRepository(ScopedRepository):
         """Return one Document in the current Knowledge Base, or ``None``."""
         return self._select_one(self.TABLE, DOCUMENT_COLUMNS, "id = ?", (document_id,))
 
-    def list_for_source(self, source_id: str) -> list[sqlite3.Row]:
-        """Return the Documents produced by one Source."""
+    def list(self, *, source_id: str | None = None, limit: int, offset: int) -> list[sqlite3.Row]:
+        """Return one page of Documents, optionally restricted to one Source."""
+        where, params = _source_filter(source_id)
         return self._select(
-            self.TABLE, DOCUMENT_COLUMNS, "source_id = ?", (source_id,), order_by="id"
+            self.TABLE,
+            DOCUMENT_COLUMNS,
+            where,
+            params,
+            order_by="title, id",
+            limit=limit,
+            offset=offset,
         )
 
-    def count(self) -> int:
+    def count(self, *, source_id: str | None = None) -> int:
         """Return the number of Documents in the current Knowledge Base."""
-        row = self._select_one(self.TABLE, "COUNT(*) AS total")
-        return int(row["total"]) if row is not None else 0
+        where, params = _source_filter(source_id)
+        return self._count(self.TABLE, where, params)
+
+
+def _source_filter(source_id: str | None) -> tuple[str, Sequence[object]]:
+    if source_id is None:
+        return "", ()
+    return "source_id = ?", (source_id,)

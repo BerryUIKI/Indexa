@@ -70,7 +70,9 @@ def test_listing_never_returns_another_kb(
     seed(db, tenant, kb_a)
     seed(db, tenant, kb_b)
 
-    rows = SourceRepository(db, Scope(tenant, kb_a, "local-user")).list_by_state("active")
+    rows = SourceRepository(db, Scope(tenant, kb_a, "local-user")).list(
+        state="active", limit=50, offset=0
+    )
 
     assert [row["id"] for row in rows] == ["src-kb-a"]
 
@@ -89,7 +91,7 @@ def test_documents_are_scoped(
     repository = DocumentRepository(db, Scope(tenant, kb_a, "local-user"))
 
     assert repository.get(seeded_b["document"]) is None
-    assert repository.list_for_source(seeded_b["source"]) == []
+    assert repository.list(source_id=seeded_b["source"], limit=50, offset=0) == []
     assert repository.count() == 1
 
 

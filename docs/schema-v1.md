@@ -98,26 +98,37 @@ migration file with a comment.
 
 ## Repository layer
 
-`indexa.storage.repositories` binds every read to a `Scope(tenant_id, kb_id,
-principal_id)`. The isolation guarantee comes from the class shape rather than from
-each method remembering a predicate:
+`indexa.storage.repositories` binds every read to a scope. The isolation guarantee
+comes from the class shape rather than from each method remembering a predicate:
 
-- Constructing a repository without a real `Scope` raises.
+- Constructing a repository without a real scope raises.
 - Every read goes through `_select`, which prepends `tenant_id = ? AND kb_id = ?`.
   A subclass cannot return another KB's rows without bypassing the base class.
 - A test fails the build if a concrete repository calls `.execute(` itself.
 
-Schema v1 ships `SourceRepository` and `DocumentRepository` as read paths. Write
-methods arrive with the ingestion service that owns their transaction boundaries;
-adding them now would fix a shape before the caller exists.
+There are two bases. `ScopedRepository` takes a `Scope(tenant_id, kb_id,
+principal_id)` and is what almost everything uses. `TenantScopedRepository` takes a
+`TenantScope(tenant_id, principal_id)` and exists for `knowledge_bases`, which has
+no `kb_id` column because it is the thing KB scoping points at.
+
+Schema v1 ships `KnowledgeBaseRepository`, `SourceRepository`,
+`DocumentRepository`, and `EvidenceRepository`. `EvidenceRepository.resolve` joins
+an anchor to its extraction, document, and source in one scoped read; it is the
+storage half of the citation-resolution endpoint. Write methods arrive with the
+ingestion service that owns their transaction boundaries; adding them now would fix
+a shape before the caller exists.
 
 ## Not yet implemented
 
 Schema v1 and the repository base are one part of G3. Still open in G3:
 
-- OpenAPI v1 and the service boundary.
 - Write paths on the repositories, with the ingestion service that owns them.
 - Migration tests against a real pre-v1 database — there is no earlier version yet,
   so the test suite covers apply, idempotency, checksum drift, and rollback.
 - Tauri sidecar supervision: per-launch token, health check, Windows Job Objects.
+  The token and health check exist on the core side ([API v1](api-v1.md)); the
+  shell side does not.
 - The evaluation harness from ADR-011.
+
+OpenAPI v1 and the service boundary are implemented; see [API v1](api-v1.md) and
+[ADR-015](adr/0015-local-service-boundary.md).

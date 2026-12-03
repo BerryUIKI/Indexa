@@ -7,8 +7,9 @@ search, and answers with citations — running on your machine first, with a
 self-hosted server edition planned.
 
 > **Status: engineering base (G3).** The architecture decisions are complete and
-> accepted. The first application code is schema v1 — the data model, migrations,
-> schema audit, and Knowledge Base isolation tests. Feature work starts after G3.
+> accepted. The code so far is the data model — schema v1, migrations, schema audit,
+> Knowledge Base isolation canaries — and the local HTTP API the Tauri shell will
+> call. Feature work starts after G3.
 
 ## Documentation
 
@@ -24,6 +25,9 @@ self-hosted server edition planned.
 - [Architecture decisions](docs/adr/README.md): the accepted ADRs and their status.
 - [Schema v1](docs/schema-v1.md): the data model, what each constraint enforces,
   and what is still deferred.
+- [API v1](docs/api-v1.md): how the shell starts the core, the auth and error
+  envelope, and the routes. The contract itself is
+  [`openapi/indexa-v1.json`](openapi/indexa-v1.json).
 - [MVP scope](docs/mvp-scope.md): MVP-0/1/2 boundaries, exit criteria, and
   deferred capabilities.
 - [Contributing](CONTRIBUTING.md): English-only documentation, trunk-based
@@ -39,7 +43,23 @@ uv run pytest
 ```
 
 The test suite includes the schema audit, the Knowledge Base isolation canaries,
-and the SQL confinement check. CI runs the same commands.
+the SQL confinement check, the API request guard, and the OpenAPI drift check. CI
+runs the same commands.
+
+To run the local API, or to regenerate the committed contract after changing a
+route:
+
+```powershell
+$env:INDEXA_API_TOKEN = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:INDEXA_DB_PATH = "$PWD\indexa.db"
+uv run python -m indexa.api
+```
+
+```powershell
+uv run python tools/export_openapi.py
+```
+
+See [API v1](docs/api-v1.md).
 
 ## License
 

@@ -1,24 +1,38 @@
-"""Shared fixtures: a migrated database and a fully populated KB."""
+"""Shared fixtures: a migrated database, a populated KB, and a running app."""
 
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from indexa.api.app import create_app
+from indexa.api.config import ApiConfig
 from indexa.storage import connection as connection_module
 from indexa.storage.migrations import upgrade
 
 TENANT = "local"
 PRINCIPAL = "local-user"
 
+# Not a credential: every test builds its own app against a temporary database.
+TOKEN = "test-token-0123456789abcdef0123456789abcdef"
+LOOPBACK = "127.0.0.1:8765"
+
 
 @pytest.fixture
-def db(tmp_path: Path) -> Iterator[sqlite3.Connection]:
+def database_path(tmp_path: Path) -> Path:
+    """The SQLite file a test's connection and app both open."""
+    return tmp_path / "indexa.db"
+
+
+@pytest.fixture
+def db(database_path: Path) -> Iterator[sqlite3.Connection]:
     """An empty file-backed database with client/schema-v1 applied."""
-    connection = connection_module.connect(tmp_path / "indexa.db")
+    connection = connection_module.connect(database_path)
     upgrade(connection)
     try:
         yield connection
@@ -56,6 +70,41 @@ def make_kb(db: sqlite3.Connection, tenant: str) -> Callable[[str], str]:
     return _make
 
 
+@pytest.fixture
+def api_config(database_path: Path) -> ApiConfig:
+    return ApiConfig(token=TOKEN, db_path=database_path)
+
+
+@pytest.fixture
+def api(api_config: ApiConfig) -> Iterator[TestClient]:
+    """A client for the real app, addressed the way the Tauri shell addresses it.
+
+    The base URL and the peer address are both loopback, because the request guard
+    rejects anything else.
+    """
+    app = create_app(api_config)
+    with TestClient(app, base_url=f"http://{LOOPBACK}", client=("127.0.0.1", 50000)) as client:
+        yield client
+
+
+@pytest.fixture
+def auth() -> dict[str, str]:
+    """Headers that satisfy the launch-token check."""
+    return {"Authorization": f"Bearer {TOKEN}"}
+
+
+@pytest.fixture(scope="session")
+def token() -> str:
+    """The token every test app is built with."""
+    return TOKEN
+
+
+@pytest.fixture(scope="session")
+def loopback() -> str:
+    """The loopback authority the test client addresses."""
+    return LOOPBACK
+
+
 def build_kb_graph(db: sqlite3.Connection, tenant_id: str, kb_id: str) -> dict[str, str]:
     """Insert one complete row chain for a KB and return the ids.
 
@@ -77,6 +126,7 @@ def build_kb_graph(db: sqlite3.Connection, tenant_id: str, kb_id: str) -> dict[s
         "artifact_version": f"artver-{kb_id}",
     }
     text = f"canary text for {kb_id}"
+    quote_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
 
     db.execute(
         "INSERT INTO sources (tenant_id, kb_id, id, name, origin_type, storage_mode, "
@@ -125,8 +175,8 @@ def build_kb_graph(db: sqlite3.Connection, tenant_id: str, kb_id: str) -> dict[s
     db.execute(
         "INSERT INTO evidence_spans (tenant_id, kb_id, id, extraction_id, char_start, "
         "char_end, quote_hash, hash_algo, created_at) "
-        "VALUES (?, ?, ?, ?, 0, ?, 'quotehash', 'sha256', 0)",
-        (tenant_id, kb_id, ids["evidence"], ids["extraction"], len(text)),
+        "VALUES (?, ?, ?, ?, 0, ?, ?, 'sha256', 0)",
+        (tenant_id, kb_id, ids["evidence"], ids["extraction"], len(text), quote_hash),
     )
     db.execute(
         "INSERT INTO claims (tenant_id, kb_id, id, origin, text, normalized_text, created_at) "
