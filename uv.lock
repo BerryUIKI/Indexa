@@ -2,6 +2,12 @@ version = 1
 revision = 3
 requires-python = "==3.12.*"
 
+[manifest]
+members = [
+    "indexa",
+    "indexa-eval",
+]
+
 [[package]]
 name = "annotated-doc"
 version = "0.0.7"
@@ -136,6 +142,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "httpx" },
+    { name = "indexa-eval" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -149,9 +156,15 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx", specifier = ">=0.28" },
+    { name = "indexa-eval", editable = "eval/harness" },
     { name = "pytest", specifier = ">=8.3" },
     { name = "ruff", specifier = ">=0.9" },
 ]
+
+[[package]]
+name = "indexa-eval"
+version = "0.0.0"
+source = { editable = "eval/harness" }
 
 [[package]]
 name = "iniconfig"

@@ -17,7 +17,19 @@ dev = [
     "httpx>=0.28",
     "pytest>=8.3",
     "ruff>=0.9",
+    # The harness is a dev-only dependency so its tests run with `uv run pytest`.
+    # It is never a runtime dependency and never enters the sidecar (ADR-011 §6.2).
+    "indexa-eval",
 ]
+
+# The evaluation harness is a workspace member so that `uv sync` installs it and
+# `python -m indexa_eval` works. It is never a dependency of the product
+# (ADR-011 §6.2).
+[tool.uv.workspace]
+members = ["eval/harness"]
+
+[tool.uv.sources]
+indexa-eval = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]
@@ -29,7 +41,7 @@ packages = ["src/indexa"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["src", "tests", "tools"]
+src = ["src", "tests", "tools", "eval/harness"]
 # Spikes are frozen experiment records, not product code. Reformatting them
 # would obscure what was actually run.
 extend-exclude = ["spikes"]
@@ -37,6 +49,10 @@ extend-exclude = ["spikes"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
+[tool.ruff.lint.per-file-ignores]
+# The corpus is bilingual by design; fullwidth Chinese punctuation is content.
+"eval/harness/indexa_eval/synthetic.py" = ["RUF001"]
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "eval/harness/tests"]
 addopts = "-ra"

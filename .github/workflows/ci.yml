@@ -37,6 +37,34 @@ jobs:
       - name: Licence gate
         run: uv run python tools/check_dependencies.py
 
+  eval-metrics:
+    # Metric definitions on hand-computed fixtures, plus corpus and gold
+    # integrity (ADR-011 §6.3). No model download and no network: the scoring
+    # code that gates a baseline is the code this job tests.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Metric fixtures
+        run: uv run pytest eval/harness/tests -q
+
+      - name: Corpus integrity
+        # Fails on a span whose quote hash no longer matches, a split that is not
+        # stratified 60/40, or a synthetic document that has drifted from its
+        # seed. The corpus composition shortfall is printed as a note until the
+        # public and private slices are added; `score` refuses a baseline before
+        # then.
+        run: uv run python -m indexa_eval validate
+
   desktop:
     # The shell is Windows-first (ADR-001): the job-object guarantee it depends on
     # exists only there, so the job that proves it runs on Windows.

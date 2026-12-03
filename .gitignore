@@ -56,3 +56,8 @@ temp/
 *.db
 *.db-wal
 *.db-shm
+
+# Evaluation: raw runs are reproducible and too large to commit; the private
+# slice must never enter the repository (ADR-011 §1.1, §6.1).
+eval/runs/
+eval/private/

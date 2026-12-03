@@ -8,8 +8,9 @@ self-hosted server edition planned.
 
 > **Status: engineering base (G3 complete).** Every pre-implementation decision is
 > recorded and accepted. The code so far is the data model — schema v1, migrations,
-> schema audit, Knowledge Base isolation canaries — the local HTTP API, and the
-> Tauri shell that supervises the Python core. Feature work starts at G4.
+> schema audit, Knowledge Base isolation canaries — the local HTTP API, the Tauri
+> shell that supervises the Python core, and the evaluation harness with a seeded
+> synthetic corpus. Feature work starts at G4.
 
 ## Documentation
 
@@ -30,6 +31,9 @@ self-hosted server edition planned.
   [`openapi/indexa-v1.json`](openapi/indexa-v1.json).
 - [Desktop supervision](docs/desktop-supervision.md): the launch contract between
   the Tauri shell and the Python core, and the restart and cleanup guarantees.
+- [Evaluation](docs/eval/annotation-guide.md): the annotation rubric for CIT-2/3/4,
+  the [baseline policy](docs/eval/baselines/README.md), and the
+  [private-slice procedure](docs/eval/private-slice.md).
 - [MVP scope](docs/mvp-scope.md): MVP-0/1/2 boundaries, exit criteria, and
   deferred capabilities.
 - [Contributing](CONTRIBUTING.md): English-only documentation, trunk-based
@@ -45,8 +49,20 @@ uv run pytest
 ```
 
 The test suite includes the schema audit, the Knowledge Base isolation canaries,
-the SQL confinement check, the API request guard, and the OpenAPI drift check. CI
-runs the same commands.
+the SQL confinement check, the API request guard, the OpenAPI drift check, and the
+evaluation metric fixtures. CI runs the same commands.
+
+The evaluation harness lives in `eval/harness` as a workspace member. It is
+standard-library only and is never imported by the product (ADR-011 §6.2):
+
+```powershell
+uv run python -m indexa_eval validate
+uv run python -m indexa_eval fingerprint
+```
+
+`validate` checks every gold span against its document and its quote hash. The
+committed corpus currently has the synthetic slice; `score` refuses to publish a
+baseline until the public and private slices complete the manifest.
 
 To run the local API, or to regenerate the committed contract after changing a
 route:
