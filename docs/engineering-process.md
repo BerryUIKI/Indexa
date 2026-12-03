@@ -149,8 +149,8 @@ Telemetry is off by default. Any diagnostic upload is opt-in, redacted, and docu
 Phase 0 (architecture) and Phase 1 (repository audit) are complete. The architecture review is published. No application code has been written.
 
 Every pre-implementation decision is closed: ADR-001 to ADR-009, ADR-011,
-ADR-012, and ADR-015 are recorded, and all but ADR-001 are accepted. One G3 item
-remains after ADR-001 is approved: Tauri sidecar supervision.
+ADR-012, and ADR-015 are recorded and accepted. One G3 item remains: Tauri sidecar
+supervision.
 
 ## 10. References
 

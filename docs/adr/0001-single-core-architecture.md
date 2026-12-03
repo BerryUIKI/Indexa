@@ -1,6 +1,6 @@
 # ADR-001: Single-Core Architecture
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-03)
 - **Date:** 2026-12-03
 - **Issue:** [#9](https://github.com/BerryUIKI/Indexa/issues/9) (G3)
 - **Related:** ADR-009 (parsing stack), ADR-012 (server tenancy), ADR-015 (local service boundary), [S10 spike](../spikes/s10-packaging/README.md)
@@ -165,5 +165,10 @@ unverifiable.
 
 ## Approval
 
-Proposed on 2026-12-03 for the G3 gate in issue #9. Awaiting approval by the
-product owner.
+Accepted on 2026-12-03 by the product owner in issue #9. This decision is binding;
+changing it requires a superseding ADR.
+
+The open questions above do not change the decision. Questions 2 and 3 — who
+verifies model checksums and who restarts a crashed core — are answered by the
+Tauri sidecar supervision that closes G3. Questions 1 and 4 are deployment details
+that can be settled when the installer and the Server Edition are built.
