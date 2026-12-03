@@ -1,6 +1,6 @@
 # ADR-015: Local Service Boundary and HTTP API v1
 
-- **Status:** Proposed
+- **Status:** Accepted (approved 2026-12-03)
 - **Date:** 2026-12-03
 - **Issue:** [#9](https://github.com/BerryUIKI/Indexa/issues/9) (G3)
 - **Related:** ADR-001 (single core), ADR-002 (KB isolation), ADR-006 (citation anchors), ADR-012 (tenancy)
@@ -199,5 +199,10 @@ which undermines the no-browser-origin rule and adds an unauthenticated surface.
 
 ## Approval
 
-Proposed on 2026-12-03 for the G3 gate in issue #9. Awaiting approval by the
-product owner.
+Accepted on 2026-12-03 by the product owner in issue #9. This decision is binding;
+changing it requires a superseding ADR.
+
+The open questions above do not change the decision. They are refinements that can
+be settled by implementation, and the ones that would alter the contract — a
+rotating token, an acting-principal header — would be visible as an additive change
+to `/v1` or as a `v2`.
