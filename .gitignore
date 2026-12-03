@@ -34,6 +34,9 @@ coverage/
 target/
 **/*.rs.bk
 
+# Tauri build output
+src-tauri/gen/
+
 # Python
 __pycache__/
 *.py[cod]

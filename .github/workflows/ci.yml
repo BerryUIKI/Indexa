@@ -36,3 +36,28 @@ jobs:
 
       - name: Licence gate
         run: uv run python tools/check_dependencies.py
+
+  desktop:
+    # The shell is Windows-first (ADR-001): the job-object guarantee it depends on
+    # exists only there, so the job that proves it runs on Windows.
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: src-tauri
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        # Includes the job-object kill test and the supervision handshake against
+        # a stand-in core (ADR-001, ADR-015).
+        run: cargo test --workspace

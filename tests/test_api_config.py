@@ -48,3 +48,9 @@ def test_an_impossible_port_is_refused() -> None:
 def test_a_non_numeric_port_stops_the_process() -> None:
     with pytest.raises(ConfigError, match="must be an integer"):
         ApiConfig.from_env({**ENV, "INDEXA_API_PORT": "http"})
+
+
+def test_stdin_shutdown_is_opt_in() -> None:
+    """A process whose stdin is /dev/null must not exit the moment it starts."""
+    assert ApiConfig.from_env(ENV).shutdown_on_stdin is False
+    assert ApiConfig.from_env({**ENV, "INDEXA_SHUTDOWN_ON_STDIN": "1"}).shutdown_on_stdin is True

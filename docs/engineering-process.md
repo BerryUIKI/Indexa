@@ -142,15 +142,15 @@ Telemetry is off by default. Any diagnostic upload is opt-in, redacted, and docu
 | G0 Scope | Complete | MVP-0 approved in issue #6 |
 | G1 Decisions | Complete | ADR-002 to ADR-007 accepted; issues #1–#3 closed |
 | G2 Spikes | Complete (blocking) | S2, S7, S1, S10 passed; S4/S5/S6 remain before G4 |
-| G3 Engineering base | In progress | Schema v1, migrations, schema audit, isolation canaries, scope-bound repositories, OpenAPI v1 with the service boundary (see [schema-v1](schema-v1.md) and [api-v1](api-v1.md)); Tauri supervision remaining |
+| G3 Engineering base | Complete | Schema v1, migrations, schema audit, isolation canaries, scope-bound repositories, OpenAPI v1 with the service boundary, sidecar supervision, CI on both toolchains ([schema-v1](schema-v1.md), [api-v1](api-v1.md), [desktop-supervision](desktop-supervision.md)) |
 | G4 Vertical slice | Not started | Issues #6, #7 |
 | G5 Release | Not started | To be opened |
 
 Phase 0 (architecture) and Phase 1 (repository audit) are complete. The architecture review is published. No application code has been written.
 
 Every pre-implementation decision is closed: ADR-001 to ADR-009, ADR-011,
-ADR-012, and ADR-015 are recorded and accepted. One G3 item remains: Tauri sidecar
-supervision.
+ADR-012, and ADR-015 are recorded and accepted. G3 is complete; the next gate is
+G4, the vertical slice.
 
 ## 10. References
 

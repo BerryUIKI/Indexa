@@ -1,0 +1,27 @@
+[package]
+name = "indexa-desktop"
+version = "0.0.0"
+description = "The Indexa desktop shell (ADR-001)."
+edition = "2024"
+license = "Apache-2.0"
+rust-version = "1.85"
+publish = false
+
+[workspace]
+resolver = "3"
+members = ["supervisor"]
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+rust-version = "1.85"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+indexa-supervisor = { path = "supervisor" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }

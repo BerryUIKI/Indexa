@@ -15,8 +15,10 @@ Everything else the process needs comes from the environment (see
 
 from __future__ import annotations
 
+import contextlib
 import socket
 import sys
+import threading
 
 import uvicorn
 
@@ -24,6 +26,24 @@ from indexa.api.app import create_app
 from indexa.api.config import ApiConfig, ConfigError
 
 READY_PREFIX = "INDEXA_API_READY port="
+
+
+def _exit_when_stdin_closes(server: uvicorn.Server) -> None:
+    """Stop the server when the shell closes this process's stdin.
+
+    The shell keeps stdin open for exactly this purpose and closes it to ask for a
+    clean shutdown. One read is enough: it returns when a line arrives or when the
+    pipe reaches end of file, and either one means "stop". This is the graceful
+    half of supervision; the job object covers the case where the shell dies
+    without asking (ADR-001).
+    """
+
+    def watch() -> None:
+        with contextlib.suppress(OSError, ValueError):
+            sys.stdin.readline()
+        server.should_exit = True
+
+    threading.Thread(target=watch, name="stdin-watch", daemon=True).start()
 
 
 def _bind(host: str, port: int) -> socket.socket:
@@ -61,6 +81,8 @@ def main() -> int:
             access_log=False,
         )
     )
+    if config.shutdown_on_stdin:
+        _exit_when_stdin_closes(server)
     server.run(sockets=[sock])
     return 0
 

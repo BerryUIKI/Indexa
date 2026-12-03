@@ -6,10 +6,10 @@ Indexa indexes the documents you already own, retrieves across them with hybrid
 search, and answers with citations — running on your machine first, with a
 self-hosted server edition planned.
 
-> **Status: engineering base (G3).** The architecture decisions are complete and
-> accepted. The code so far is the data model — schema v1, migrations, schema audit,
-> Knowledge Base isolation canaries — and the local HTTP API the Tauri shell will
-> call. Feature work starts after G3.
+> **Status: engineering base (G3 complete).** Every pre-implementation decision is
+> recorded and accepted. The code so far is the data model — schema v1, migrations,
+> schema audit, Knowledge Base isolation canaries — the local HTTP API, and the
+> Tauri shell that supervises the Python core. Feature work starts at G4.
 
 ## Documentation
 
@@ -28,6 +28,8 @@ self-hosted server edition planned.
 - [API v1](docs/api-v1.md): how the shell starts the core, the auth and error
   envelope, and the routes. The contract itself is
   [`openapi/indexa-v1.json`](openapi/indexa-v1.json).
+- [Desktop supervision](docs/desktop-supervision.md): the launch contract between
+  the Tauri shell and the Python core, and the restart and cleanup guarantees.
 - [MVP scope](docs/mvp-scope.md): MVP-0/1/2 boundaries, exit criteria, and
   deferred capabilities.
 - [Contributing](CONTRIBUTING.md): English-only documentation, trunk-based
@@ -60,6 +62,16 @@ uv run python tools/export_openapi.py
 ```
 
 See [API v1](docs/api-v1.md).
+
+The desktop shell is Rust and needs a Rust toolchain (1.85 or later):
+
+```powershell
+cd src-tauri
+cargo test --workspace
+```
+
+See [Desktop supervision](docs/desktop-supervision.md) for the launch contract
+between the shell and the core.
 
 ## License
 

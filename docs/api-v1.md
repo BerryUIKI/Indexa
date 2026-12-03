@@ -19,6 +19,7 @@ The process reads its configuration from the environment and nothing else:
 | `INDEXA_DB_PATH` | yes | Path to the SQLite file. Created and migrated if absent. |
 | `INDEXA_API_HOST` | no | Loopback host. Default `127.0.0.1`. |
 | `INDEXA_API_PORT` | no | Port. Default `0`, meaning the operating system assigns one. |
+| `INDEXA_SHUTDOWN_ON_STDIN` | no | When `1`, exit cleanly as soon as stdin closes. The shell sets it; a hand-started process should not. |
 
 ```powershell
 $env:INDEXA_API_TOKEN = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))

@@ -125,10 +125,8 @@ Schema v1 and the repository base are one part of G3. Still open in G3:
 - Write paths on the repositories, with the ingestion service that owns them.
 - Migration tests against a real pre-v1 database — there is no earlier version yet,
   so the test suite covers apply, idempotency, checksum drift, and rollback.
-- Tauri sidecar supervision: per-launch token, health check, Windows Job Objects.
-  The token and health check exist on the core side ([API v1](api-v1.md)); the
-  shell side does not.
 - The evaluation harness from ADR-011.
 
 OpenAPI v1 and the service boundary are implemented; see [API v1](api-v1.md) and
-[ADR-015](adr/0015-local-service-boundary.md).
+[ADR-015](adr/0015-local-service-boundary.md). Sidecar supervision is implemented;
+see [Desktop supervision](desktop-supervision.md).

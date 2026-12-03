@@ -99,3 +99,30 @@ def test_the_process_refuses_to_start_without_a_token(tmp_path: Path) -> None:
 
     assert completed.returncode == 2
     assert "INDEXA_API_TOKEN" in completed.stderr
+
+
+def test_the_process_exits_when_the_shell_closes_stdin(tmp_path: Path, token: str) -> None:
+    """The graceful half of supervision: close the pipe, the core goes away."""
+    environment = _environment(token, tmp_path / "indexa.db")
+    environment["INDEXA_SHUTDOWN_ON_STDIN"] = "1"
+
+    process = subprocess.Popen(
+        [sys.executable, "-m", "indexa.api"],
+        env=environment,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    try:
+        line = _read_ready_line(process)
+        assert line.startswith(READY_PREFIX)
+
+        assert process.stdin is not None
+        process.stdin.close()
+
+        assert process.wait(timeout=STARTUP_TIMEOUT) == 0
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            process.wait(timeout=30)

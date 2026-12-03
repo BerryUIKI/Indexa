@@ -16,6 +16,7 @@ TOKEN_ENV = "INDEXA_API_TOKEN"
 DB_PATH_ENV = "INDEXA_DB_PATH"
 HOST_ENV = "INDEXA_API_HOST"
 PORT_ENV = "INDEXA_API_PORT"
+SHUTDOWN_ON_STDIN_ENV = "INDEXA_SHUTDOWN_ON_STDIN"
 
 # A 32-character token is 128 bits of a hexadecimal or base64url encoding — short
 # enough to pass on a command line by accident, long enough that guessing is not
@@ -39,6 +40,9 @@ class ApiConfig:
     db_path: Path
     host: str = "127.0.0.1"
     port: int = 0
+    # The shell pipes our stdin and closes it to ask for a clean exit. Opt-in,
+    # because a process whose stdin is /dev/null would otherwise exit at once.
+    shutdown_on_stdin: bool = False
 
     def __post_init__(self) -> None:
         if not isinstance(self.token, str) or len(self.token) < MINIMUM_TOKEN_LENGTH:
@@ -80,4 +84,5 @@ class ApiConfig:
             db_path=Path(db_path),
             host=environ.get(HOST_ENV, "127.0.0.1"),
             port=port,
+            shutdown_on_stdin=environ.get(SHUTDOWN_ON_STDIN_ENV, "") == "1",
         )
