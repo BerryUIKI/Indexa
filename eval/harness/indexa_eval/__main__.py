@@ -15,6 +15,13 @@ import sys
 from pathlib import Path
 
 from . import synthetic
+from .agreement import (
+    KAPPA_TARGET,
+    SPAN_AGREEMENT_TARGET,
+    kappa_citations,
+    kappa_sentences,
+    span_agreement,
+)
 from .gold import (
     TARGET_CLAIMS,
     GoldError,
@@ -126,6 +133,17 @@ def main(argv: list[str] | None = None) -> int:
     public.add_argument("--sources", type=Path, help="the SOURCES.json to read")
     public.add_argument("--check", action="store_true", help="verify without writing the manifest")
 
+    agreement = commands.add_parser(
+        "agreement", parents=[common], help="Cohen's kappa for a double-annotated sample"
+    )
+    agreement.add_argument("--citation-a", type=Path)
+    agreement.add_argument("--citation-b", type=Path)
+    agreement.add_argument("--sentence-a", type=Path)
+    agreement.add_argument("--sentence-b", type=Path)
+    agreement.add_argument("--queries-a", type=Path)
+    agreement.add_argument("--queries-b", type=Path)
+    agreement.add_argument("--json", type=Path, help="write the results here")
+
     arguments = parser.parse_args(argv)
     root: Path = arguments.root
 
@@ -137,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
         return _score(root, arguments)
     if arguments.command == "public":
         return _public(root, arguments)
+    if arguments.command == "agreement":
+        return _agreement(arguments)
     if arguments.command == "private":
         return _private(root, arguments)
     if arguments.command == "fingerprint":
@@ -335,6 +355,86 @@ def _score(root: Path, arguments: argparse.Namespace) -> int:
     print(f"wrote {json_path}")
     print(f"wrote {markdown_path}")
     return 1 if card.failed_hard_gates() or breaches else 0
+
+
+def _outcome(value: object, passes: object) -> str:
+    if value is None:
+        return "not measured"
+    return "PASS" if passes else "FAIL"
+
+
+def _agreement(arguments: argparse.Namespace) -> int:
+    pairs = (
+        ("citation", arguments.citation_a, arguments.citation_b),
+        ("sentence", arguments.sentence_a, arguments.sentence_b),
+        ("queries", arguments.queries_a, arguments.queries_b),
+    )
+    records: list[dict[str, object]] = []
+
+    for name, first, second in pairs:
+        if (first is None) != (second is None):
+            print(f"error: give both sides of the {name} pair")
+            return 2
+        if first is None:
+            continue
+        try:
+            if name == "citation":
+                result = kappa_citations(
+                    load_citation_judgements(first), load_citation_judgements(second)
+                )
+                label, kind, target = "CIT-2", "kappa", KAPPA_TARGET
+                count, missing = result.items, result.missing
+            elif name == "sentence":
+                result = kappa_sentences(
+                    load_sentence_judgements(first), load_sentence_judgements(second)
+                )
+                label, kind, target = "CIT-3/4", "kappa", KAPPA_TARGET
+                count, missing = result.items, result.missing
+            else:
+                result = span_agreement(load_queries(first), load_queries(second))
+                label, kind, target = "gold spans", "dice", SPAN_AGREEMENT_TARGET
+                count, missing = result.queries, result.missing
+        except (OSError, ValueError) as error:
+            print(f"error: {error}")
+            return 2
+
+        passed = None if result.value is None else result.value >= target
+        records.append(
+            {
+                "metric": label,
+                "kind": kind,
+                "value": result.value,
+                "items": count,
+                "missing": missing,
+                "target": target,
+                "passes": passed,
+            }
+        )
+
+    if not records:
+        print("error: give at least one pair of judgement files")
+        return 2
+
+    print(f"{'metric':<11} {'kind':<6} {'value':>6} {'n':>5} {'missing':>7}  result")
+    for record in records:
+        value = record["value"]
+        shown = "n/a" if value is None else f"{value:.3f}"
+        outcome = _outcome(value, record["passes"])
+        print(
+            f"{record['metric']:<11} {record['kind']:<6} {shown:>6} "
+            f"{record['items']:>5} {record['missing']:>7}  {outcome}"
+        )
+
+    if arguments.json:
+        arguments.json.parent.mkdir(parents=True, exist_ok=True)
+        arguments.json.write_text(
+            json.dumps({"schema": 1, "agreement": records}, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        print(f"wrote {arguments.json}")
+
+    return 0 if all(record["passes"] is True for record in records) else 1
 
 
 def _public(root: Path, arguments: argparse.Namespace) -> int:
