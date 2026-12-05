@@ -194,6 +194,27 @@ If κ is below target, the rubric is assumed to be the problem. Rewrite the
 relevant section, re-annotate the sample, and re-measure before publishing a
 baseline.
 
+### Measuring agreement
+
+```powershell
+uv run python -m indexa_eval agreement --citation-a first/citations.jsonl --citation-b second/citations.jsonl --sentence-a first/sentences.jsonl --sentence-b second/sentences.jsonl --queries-a first/queries.jsonl --queries-b second/queries.jsonl
+```
+
+- Citation labels are matched by `(query_id, citation_index)`; sentence labels by
+  `(query_id, sentence text)`. The two annotators must see the same answer
+  segmentation.
+- Gold spans are matched when their intersection-over-union is at least 0.5, and
+  the score is the micro Dice coefficient `2 × matches / (spans_a + spans_b)`
+  over queries present in both files.
+- Items present in only one file are reported as `missing`. They are not scored
+  as disagreements, but a large missing count means the two files label
+  different units and the number does not mean what it claims.
+- κ is **undefined** when both annotators used one label for every item (expected
+  agreement 1.0). The command prints `not measured` and exits non-zero: an
+  undefined κ cannot verify a gate.
+- The command exits non-zero when any measured value is below its target. Write
+  `--json <path>` to keep the record with the run.
+
 ## 8. 中文规则摘要
 
 本节与英文规则一致；如有歧义，以英文为准并在裁决记录中说明。

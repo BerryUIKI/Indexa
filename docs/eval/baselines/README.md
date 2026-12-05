@@ -38,8 +38,10 @@ A dash in the metrics table means **undefined for this run**, never zero.
    slice only; public and private documents must be added and the manifest
    updated before any baseline can exist. This is deliberate.
 2. **Agreement must be recorded.** Cohen's κ ≥ 0.70 on the 20% overlap sample
-   (ADR-011 §3.3), or an explicitly labelled self-agreement figure. A number
-   with unverified agreement is not a metric.
+   (ADR-011 §3.3), or an explicitly labelled self-agreement figure. Measure it
+   with `python -m indexa_eval agreement`; the command fails below target and
+   refuses to score a degenerate sample. A number with unverified agreement is
+   not a metric.
 3. **The split is named.** The dev split may be used freely. The held-out split
    is run at a milestone gate and at most once per milestone; `--record-heldout`
    increments the counter, which the report prints.
