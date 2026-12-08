@@ -36,7 +36,7 @@ A gate closes only when its evidence is linked in the tracking issue. G0 and G1 
 |---|---|---|---|---|
 | **G0 Scope** | What are we building, and what are we not building? | One-page MVP-0 brief; non-goals; success metrics | MVP-0 scope approved | #6 |
 | **G1 Decisions** | Which choices are expensive to reverse? | ADR-002 to ADR-007: KB isolation, vector isolation, identity chain, Linked history, citation anchors, Claim–Evidence | All six ADRs approved; invariants mapped to tests | #1, #2, #3 |
-| **G2 Spikes** | What could invalidate the architecture? | S2 (native file identity), S7 (SQLite/Qdrant consistency), S1 (parsing), S10 (sidecar packaging); then S4/S5/S6 | Thresholds met or a documented fallback is chosen | #2, #4, #5 |
+| **G2 Spikes** | What could invalidate the architecture? | S2 (native file identity), S7 (SQLite/Qdrant consistency), S1 (parsing), S10 (sidecar packaging); then S4 (embedding throughput — complete, model tier deferred to S4b), S5, S6 | Thresholds met or a documented fallback is chosen | #2, #4, #5 |
 | **G3 Engineering base** | Can we build safely? | OpenAPI v1; schema v1; migration tests; CI gates (lint, unit, license, schema, isolation canaries); ADR-008 and ADR-011 | `main` is green; every gate runs in CI | #1, #4, #7 |
 | **G4 Vertical slice** | Does the end-to-end loop meet quality? | MVP-0 acceptance criteria; retrieval and citation metrics; crash recovery test | Acceptance criteria met | #6, #7 |
 | **G5 Release** | Can we ship and roll back? | Signed installers; beta/stable channels; rollback drill covering application, schema, and index generation | Rollback drill passed | New issue opened at G5 |
@@ -141,7 +141,7 @@ Telemetry is off by default. Any diagnostic upload is opt-in, redacted, and docu
 |---|---|---|
 | G0 Scope | Complete | MVP-0 approved in issue #6 |
 | G1 Decisions | Complete | ADR-002 to ADR-007 accepted; issues #1–#3 closed |
-| G2 Spikes | Complete (blocking) | S2, S7, S1, S10 passed; S4/S5/S6 remain before G4 |
+| G2 Spikes | Complete (blocking) | S2, S7, S1, S10 passed; S4 complete with a documented fallback — query embedding fits LAT-1, CPU indexing does not, so BGE-M3 is the quality tier and the default tier is chosen by Recall@10 in S4b ([S4](../spikes/s4-embedding/README.md)); S5, S6, and S4b remain before G4 |
 | G3 Engineering base | Complete | Schema v1, migrations, schema audit, isolation canaries, scope-bound repositories, OpenAPI v1 with the service boundary, sidecar supervision, the evaluation harness with a 50-document corpus, CI on both toolchains ([schema-v1](schema-v1.md), [api-v1](api-v1.md), [desktop-supervision](desktop-supervision.md), [annotation guide](eval/annotation-guide.md)) |
 | G4 Vertical slice | Not started | Issues #6, #7 |
 | G5 Release | Not started | To be opened |
