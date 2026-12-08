@@ -46,6 +46,7 @@ This directory records architecture decisions that are expensive to reverse. The
 | 0013 | Retention and purge policy | Planned | — |
 | 0014 | [Source location uniqueness under hard links](0014-source-location-uniqueness.md) | Accepted | #2 |
 | 0015 | [Local service boundary and HTTP API v1](0015-local-service-boundary.md) | Accepted | #9 |
+| 0016 | [Gold versioning and the public-slice annotations](0016-gold-versioning-public-annotations.md) | Accepted | #7, #9 |
 
 ADR-0001 was reserved by the architecture review and is now recorded and accepted
 for the G3 gate in issue #9. Every recorded decision is accepted; ADR-0013
