@@ -14,10 +14,15 @@ from pathlib import Path
 import pytest
 
 from indexa_eval.gold import (
+    TARGET_CLAIMS,
     TARGET_FORMAT,
     TARGET_SIZE,
     TARGET_SPLIT,
+    TARGET_SPLIT_SYNTHETIC,
     TARGET_STRATA,
+    TARGET_STRATA_SYNTHETIC,
+    TARGET_STRATUM_SPLIT,
+    TARGET_STRATUM_SPLIT_SYNTHETIC,
     Claim,
     DocumentEntry,
     GoldError,
@@ -94,12 +99,31 @@ def complete_manifest() -> Manifest:
 def test_the_targets_are_the_ones_the_adr_states() -> None:
     assert TARGET_SIZE == {"synthetic": 30, "public": 20, "private": 10}
     assert TARGET_FORMAT == {"pdf": 25, "md": 25, "txt": 10}
-    assert TARGET_STRATA == {"Q1": 15, "Q2": 10, "Q3": 10, "Q4": 10, "Q5": 5}
-    assert TARGET_SPLIT == {"dev": 30, "heldout": 20}
+    assert TARGET_STRATA_SYNTHETIC == {"Q1": 15, "Q2": 10, "Q3": 10, "Q4": 10, "Q5": 5}
+    assert TARGET_SPLIT_SYNTHETIC == {"dev": 30, "heldout": 20}
     assert sum(TARGET_SIZE.values()) == 60
     assert sum(TARGET_FORMAT.values()) == 60
-    assert sum(TARGET_STRATA.values()) == 50
-    assert sum(TARGET_SPLIT.values()) == 50
+    assert sum(TARGET_STRATA_SYNTHETIC.values()) == 50
+    assert sum(TARGET_SPLIT_SYNTHETIC.values()) == 50
+
+
+def test_the_gold_totals_add_the_public_slice_to_the_synthetic_one() -> None:
+    # Gold v2 = the synthetic gold plus annotations for the public chapters.
+    assert TARGET_CLAIMS == 175
+    assert TARGET_STRATA == {"Q1": 20, "Q2": 15, "Q3": 10, "Q4": 10, "Q5": 5}
+    assert TARGET_SPLIT == {"dev": 36, "heldout": 24}
+    assert sum(TARGET_STRATA.values()) == 60
+    assert sum(TARGET_SPLIT.values()) == 60
+    assert TARGET_STRATUM_SPLIT == {
+        "Q1": {"dev": 12, "heldout": 8},
+        "Q2": {"dev": 9, "heldout": 6},
+        "Q3": {"dev": 6, "heldout": 4},
+        "Q4": {"dev": 6, "heldout": 4},
+        "Q5": {"dev": 3, "heldout": 2},
+    }
+    for stratum, targets in TARGET_STRATUM_SPLIT.items():
+        assert targets["dev"] + targets["heldout"] == TARGET_STRATA[stratum], stratum
+        assert targets["dev"] >= TARGET_STRATUM_SPLIT_SYNTHETIC[stratum]["dev"], stratum
 
 
 def test_a_complete_manifest_has_no_composition_problems() -> None:

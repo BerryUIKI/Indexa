@@ -63,17 +63,19 @@ When a document is replaced or a source is added, edit `SOURCES.json`, run
 A changed public document is a corpus change; if the corpus is already frozen as
 `v1`, that means `v2`.
 
-## What is not here yet
+## Gold spans
 
-The 150 claims and 50 queries in `eval/gold/v1/` are all anchored in the
-synthetic slice. The public documents currently act as corpus content and as
-retrieval distractors; they carry no gold spans.
+The five Markdown chapters carry gold spans: 25 claims and 10 queries (gold
+`v2`, [ADR-016](../adr/0016-gold-versioning-public-annotations.md)). Every query
+names a span in one of these chapters, and each of the five aggregation queries
+needs two chapters at once, so the public slice now contributes to recall and
+citation accuracy for Chinese prose.
 
-That is deliberate. ADR-011 §3.2 requires the query author to write queries
-before the retriever is run and assigns the accountable annotation to the product
-owner. Annotating twenty real documents is owner work, not generator work. Until
-it happens, the public slice improves the realism of retrieval and parsing but
-does not itself produce a citation or recall number.
+The fifteen PDFs do not. A gold span is a character range into a document's
+extraction text with the hash of that substring, and no extraction text is
+committed for a PDF until the parsing stack from [ADR-009](../adr/0009-parsing-stack.md)
+runs at G4. Their annotations land as gold `v3`; until then they act as corpus
+content and retrieval distractors only.
 
 ## Language mix
 

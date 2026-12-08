@@ -81,7 +81,7 @@ Rules:
 
 | Corpus | Status | Baseline |
 |---|---|---|
-| v1 | 50 documents: 30 synthetic + 20 public; 150 claims and 50 queries, all anchored in the synthetic slice | None — blocked on the private slice |
+| v1 | 50 documents: 30 synthetic + 20 public; 175 claims and 60 queries (36 dev, 24 held out), gold `v2`: the synthetic slice plus the five public Markdown chapters; the 15 public PDFs carry no spans yet | None — blocked on the private slice |
 
 The synthetic slice is committed and reproducible from seed `20261203`
 (`python -m indexa_eval generate`). The public slice is committed with its source

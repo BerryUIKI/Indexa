@@ -29,19 +29,49 @@ Split = Literal["dev", "heldout"]
 TARGET_SIZE: dict[Slice, int] = {"synthetic": 30, "public": 20, "private": 10}
 TARGET_FORMAT: dict[Format, int] = {"pdf": 25, "md": 25, "txt": 10}
 
-TARGET_STRATA: dict[Stratum, int] = {"Q1": 15, "Q2": 10, "Q3": 10, "Q4": 10, "Q5": 5}
-TARGET_SPLIT: dict[Split, int] = {"dev": 30, "heldout": 20}
-TARGET_CLAIMS = 150
+TARGET_STRATA_SYNTHETIC: dict[Stratum, int] = {"Q1": 15, "Q2": 10, "Q3": 10, "Q4": 10, "Q5": 5}
+TARGET_SPLIT_SYNTHETIC: dict[Split, int] = {"dev": 30, "heldout": 20}
+TARGET_CLAIMS_SYNTHETIC = 150
 
 #: The 60/40 split is stratified by stratum (ADR-011 §4). Rounding is chosen so
 #: each row sums to its stratum and each column to its split total.
-TARGET_STRATUM_SPLIT: dict[Stratum, dict[Split, int]] = {
+TARGET_STRATUM_SPLIT_SYNTHETIC: dict[Stratum, dict[Split, int]] = {
     "Q1": {"dev": 9, "heldout": 6},
     "Q2": {"dev": 6, "heldout": 4},
     "Q3": {"dev": 6, "heldout": 4},
     "Q4": {"dev": 6, "heldout": 4},
     "Q5": {"dev": 3, "heldout": 2},
 }
+
+#: Gold `v2` adds annotations for the public Markdown documents (ADR-016). The
+#: count is what the five redistributable chapters support: 25 citable claims
+#: and ten queries, which keeps every stratum's 60/40 split exact.
+GOLD_VERSION = "v2"
+PUBLIC_CLAIMS = 25
+PUBLIC_STRATA: dict[Stratum, int] = {"Q1": 5, "Q2": 5}
+PUBLIC_STRATUM_SPLIT: dict[Stratum, dict[Split, int]] = {
+    "Q1": {"dev": 3, "heldout": 2},
+    "Q2": {"dev": 3, "heldout": 2},
+}
+
+#: The totals a committed gold set must add up to: synthetic plus public.
+TARGET_STRATA: dict[Stratum, int] = {
+    stratum: TARGET_STRATA_SYNTHETIC.get(stratum, 0) + PUBLIC_STRATA.get(stratum, 0)
+    for stratum in TARGET_STRATA_SYNTHETIC
+}
+TARGET_STRATUM_SPLIT: dict[Stratum, dict[Split, int]] = {
+    stratum: {
+        split: TARGET_STRATUM_SPLIT_SYNTHETIC.get(stratum, {}).get(split, 0)
+        + PUBLIC_STRATUM_SPLIT.get(stratum, {}).get(split, 0)
+        for split in ("dev", "heldout")
+    }
+    for stratum in TARGET_STRATA_SYNTHETIC
+}
+TARGET_SPLIT: dict[Split, int] = {
+    split: sum(targets[split] for targets in TARGET_STRATUM_SPLIT.values())
+    for split in ("dev", "heldout")
+}
+TARGET_CLAIMS = TARGET_CLAIMS_SYNTHETIC + PUBLIC_CLAIMS
 
 
 def quote_hash(text: str) -> str:
@@ -271,18 +301,28 @@ def split_counts(queries: Iterable[Query]) -> dict[str, int]:
     return counts
 
 
-def split_composition_problems(queries: Iterable[Query], split: Split) -> list[str]:
-    """Where one split falls short of the stratified 60/40 targets."""
+def split_composition_problems(
+    queries: Iterable[Query],
+    split: Split,
+    targets: Mapping[Stratum, Mapping[Split, int]] | None = None,
+) -> list[str]:
+    """Where one split falls short of the stratified 60/40 targets.
+
+    ``targets`` defaults to the committed gold set. The synthetic generator
+    checks its own slice against the synthetic targets instead, because that
+    slice is only part of the gold set.
+    """
+    targets = TARGET_STRATUM_SPLIT if targets is None else targets
     counts = stratum_counts(query for query in queries if query.split == split)
     problems: list[str] = []
-    for stratum, targets in TARGET_STRATUM_SPLIT.items():
-        expected = targets[split]
+    for stratum, stratum_targets in targets.items():
+        expected = stratum_targets[split]
         actual = counts.get(stratum, 0)
         if actual != expected:
             problems.append(f"split {split} {stratum}: {actual} of {expected}")
-    total = sum(counts.values())
-    if total != TARGET_SPLIT[split]:
-        problems.append(f"split {split}: {total} of {TARGET_SPLIT[split]} queries")
+    total = sum(stratum_targets[split] for stratum_targets in targets.values())
+    if sum(counts.values()) != total:
+        problems.append(f"split {split}: {sum(counts.values())} of {total} queries")
     return problems
 
 

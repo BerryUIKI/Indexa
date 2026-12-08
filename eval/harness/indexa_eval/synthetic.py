@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .gold import (
-    TARGET_STRATUM_SPLIT,
+    TARGET_STRATUM_SPLIT_SYNTHETIC,
     Claim,
     DocumentEntry,
     Format,
@@ -529,7 +529,7 @@ def _assign_splits(
     split_of: dict[str, str] = {}
     for stratum, group in by_stratum.items():
         rng.shuffle(group)
-        dev = TARGET_STRATUM_SPLIT[stratum]["dev"]  # type: ignore[index]
+        dev = TARGET_STRATUM_SPLIT_SYNTHETIC[stratum]["dev"]  # type: ignore[index]
         for position, spec in enumerate(group):
             split_of[spec[0]] = "dev" if position < dev else "heldout"
 

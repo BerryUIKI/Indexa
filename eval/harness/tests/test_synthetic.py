@@ -13,10 +13,10 @@ from pathlib import Path
 
 from indexa_eval import synthetic
 from indexa_eval.gold import (
-    TARGET_CLAIMS,
-    TARGET_SPLIT,
-    TARGET_STRATA,
-    TARGET_STRATUM_SPLIT,
+    TARGET_CLAIMS_SYNTHETIC,
+    TARGET_SPLIT_SYNTHETIC,
+    TARGET_STRATA_SYNTHETIC,
+    TARGET_STRATUM_SPLIT_SYNTHETIC,
     split_composition_problems,
     validate_claims,
     validate_queries,
@@ -36,8 +36,8 @@ def test_the_generator_is_deterministic() -> None:
 def test_the_slice_has_the_adr_shape() -> None:
     corpus = synthetic.build()
     assert len(corpus.documents) == 30
-    assert len(corpus.claims) == TARGET_CLAIMS
-    assert len(corpus.queries) == sum(TARGET_STRATA.values())
+    assert len(corpus.claims) == TARGET_CLAIMS_SYNTHETIC
+    assert len(corpus.queries) == sum(TARGET_STRATA_SYNTHETIC.values())
     assert Counter(document.format for document in corpus.documents) == {"md": 20, "txt": 10}
     assert Counter(document.language for document in corpus.documents) == {
         "en": 15,
@@ -62,15 +62,17 @@ def test_every_query_span_resolves_and_the_split_is_stratified() -> None:
     corpus = synthetic.build()
     texts = {document.document_id: document.text for document in corpus.documents}
     assert validate_queries(corpus.queries, texts) == []
-    assert Counter(query.stratum for query in corpus.queries) == Counter(TARGET_STRATA)
-    assert Counter(query.split for query in corpus.queries) == Counter(TARGET_SPLIT)
-    assert split_composition_problems(corpus.queries, "dev") == []
-    assert split_composition_problems(corpus.queries, "heldout") == []
+    assert Counter(query.stratum for query in corpus.queries) == Counter(TARGET_STRATA_SYNTHETIC)
+    assert Counter(query.split for query in corpus.queries) == Counter(TARGET_SPLIT_SYNTHETIC)
+    assert split_composition_problems(corpus.queries, "dev", TARGET_STRATUM_SPLIT_SYNTHETIC) == []
+    assert (
+        split_composition_problems(corpus.queries, "heldout", TARGET_STRATUM_SPLIT_SYNTHETIC) == []
+    )
 
 
 def test_a_stratum_is_split_in_the_adr_proportions() -> None:
     corpus = synthetic.build()
-    for stratum, targets in TARGET_STRATUM_SPLIT.items():
+    for stratum, targets in TARGET_STRATUM_SPLIT_SYNTHETIC.items():
         counts = Counter(query.split for query in corpus.queries if query.stratum == stratum)
         assert counts == Counter(targets), stratum
 

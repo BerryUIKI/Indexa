@@ -23,6 +23,7 @@ from .agreement import (
     span_agreement,
 )
 from .gold import (
+    GOLD_VERSION,
     TARGET_CLAIMS,
     GoldError,
     composition_problems,
@@ -224,9 +225,9 @@ def _validate(root: Path, seed: int) -> int:
                     + ", ".join(sorted(in_manifest - in_sources))
                 )
 
-    claims = load_claims(root / "gold" / "v1" / "claims.jsonl")
-    dev = load_queries(root / "gold" / "v1" / "queries-dev.jsonl")
-    heldout = load_queries(root / "gold" / "v1" / "queries-heldout.jsonl")
+    claims = load_claims(root / "gold" / GOLD_VERSION / "claims.jsonl")
+    dev = load_queries(root / "gold" / GOLD_VERSION / "queries-dev.jsonl")
+    heldout = load_queries(root / "gold" / GOLD_VERSION / "queries-heldout.jsonl")
     queries = [*dev, *heldout]
 
     if len(claims) != TARGET_CLAIMS:
@@ -250,7 +251,7 @@ def _validate(root: Path, seed: int) -> int:
     if errors:
         return 1
     print(
-        f"ok: {len(manifest.documents)} documents, {len(claims)} claims, "
+        f"ok: gold {GOLD_VERSION}: {len(manifest.documents)} documents, {len(claims)} claims, "
         f"{len(queries)} queries ({len(dev)} dev, {len(heldout)} held-out)"
     )
     return 0
@@ -264,8 +265,8 @@ def _score(root: Path, arguments: argparse.Namespace) -> int:
         print(f"error: cannot read the corpus manifest: {error}")
         return 2
     queries = [
-        *load_queries(root / "gold" / "v1" / "queries-dev.jsonl"),
-        *load_queries(root / "gold" / "v1" / "queries-heldout.jsonl"),
+        *load_queries(root / "gold" / GOLD_VERSION / "queries-dev.jsonl"),
+        *load_queries(root / "gold" / GOLD_VERSION / "queries-heldout.jsonl"),
     ]
     extractions = document_texts(root / "corpus" / "v1", manifest)
     citation_judgements = (

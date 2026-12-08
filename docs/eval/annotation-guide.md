@@ -15,8 +15,8 @@ Read §1–§3 before writing a query. Read §4–§6 before labelling an answer
 
 | Artefact | Count | File |
 |---|---|---|
-| Source claims | 150 | `eval/gold/v1/claims.jsonl` |
-| Queries | 50 (30 dev, 20 held-out) | `eval/gold/v1/queries-dev.jsonl`, `queries-heldout.jsonl` |
+| Source claims | 175 | `eval/gold/v2/claims.jsonl` |
+| Queries | 60 (36 dev, 24 held-out) | `eval/gold/v2/queries-dev.jsonl`, `queries-heldout.jsonl` |
 | Citation judgements | per answer | separate file, one record per citation |
 | Sentence judgements | per factual sentence | separate file, one record per sentence |
 
@@ -25,10 +25,15 @@ counted in Unicode code points, plus the SHA-256 of the exact substring. A span
 whose hash does not match the document is a hard validation error. Re-hash after
 any edit; never hand-write a hash.
 
-For corpus `v1`, all 150 claims and 50 queries are anchored in the synthetic
-slice. The public documents are corpus content without gold spans until the owner
-annotates them; adding those annotations is what makes the public slice count
-towards recall and citation accuracy.
+Gold `v2` (ADR-016) holds 150 claims and 50 queries anchored in the synthetic
+slice plus 25 claims and 10 queries anchored in the five public Markdown chapters.
+The fifteen public PDFs are still corpus content without gold spans: a span needs
+a document's extraction text, and that arrives with the parsing stack at G4. Their
+annotations land as gold `v3`.
+
+Gold versions move independently of corpus versions. The documents are unchanged,
+so `eval/corpus/v1` still names them; `GOLD_VERSION` in `gold.py` names the
+annotations the harness reads. A run file records both.
 
 ## 2. Source claims
 
@@ -237,6 +242,7 @@ uv run python -m indexa_eval agreement --citation-a first/citations.jsonl --cita
 | Date | Version | Change |
 |---|---|---|
 | 2026-12-03 | 1 | Initial guide for corpus v1. |
+| 2026-12-08 | 2 | Gold `v2`: 25 claims and 10 queries (Q1 +5, Q2 +5) added for the five public Markdown chapters; the PDFs wait for the G4 parsing stack (ADR-016). Rules unchanged. |
 
 Add an entry here for every adjudicated disagreement that changes a rule. The log
 is part of the guide and moves with the corpus version.
