@@ -28,8 +28,9 @@ openapi/indexa-v1.json   Committed contract, generated — never hand-edited
 tools/                   export_openapi.py, check_dependencies.py (licence gate)
 eval/harness/            `indexa_eval` package: metrics, gold validation, corpus
 eval/corpus/v1/          Committed corpus (30 synthetic + 20 public documents)
-eval/gold/v1/            Queries, claims, held-out split
+eval/gold/v2/            Claims and queries — gold v2, 175 claims / 60 queries
 docs/adr/                Numbered architecture decisions
+paper/joss/              JOSS manuscript draft (LaTeX); not shipped, not product code
 spikes/                  Frozen experiment records — do not reformat or "fix"
 ui/index.html            Placeholder renderer shell
 ```
