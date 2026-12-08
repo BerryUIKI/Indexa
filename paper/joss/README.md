@@ -15,18 +15,25 @@ latexmk -pdf main.tex
 `latexmk` runs `pdflatex`, `bibtex` and the passes that resolve citations. TeX Live
 2025 is enough; nothing else is required.
 
-## Why this is not the official template
+## Layout provenance
 
-`joss.cls` is not distributed with TeX Live, and the machine this draft was built on
-cannot reach `raw.githubusercontent.com` (connection reset), so `main.tex` reproduces
-the JOSS front matter with the `article` class: summary, statement of need, a rule
-under each heading, free-form middle sections, acknowledgements, AI usage disclosure,
-references.
+JOSS has no `joss.cls`. A submission is `paper.md` plus `paper.bib`, and the
+editorial pipeline (`openjournals/inara`) renders that Markdown through an
+`article`-class template. `main.tex` ports that template instead of inventing one:
 
-JOSS does not accept LaTeX. The published PDF is built by the editorial bot from
-`paper.md` plus `paper.bib` in the submission repository, and the bot supplies its own
-class. Before submission, port the body of `main.tex` into `paper.md` with the YAML
-header the bot expects, and rename `references.bib` to `paper.bib`.
+- `article`, 10 pt, A4, one column; geometry with `reversemp`/`includemp` and a
+  4.5 cm leaf margin (`top=3.5cm, bottom=3cm, left=1cm, right=1.5cm`,
+  `headheight=2.45cm`, `marginparwidth=4.5cm`);
+- Source Sans for body text, Source Code Pro for monospace;
+- `fancyhdr` with the JOSS logo top-left and a citation footer
+  (`joss/logo.png` is copied from `openjournals/inara/resources/joss/logo.png`);
+- the margin-note block (status, repository, archive, licence) and a flush-left
+  title block.
+
+The reference rendering of that template is `openjournals/inara`,
+`test/expected-draft/paper.tex`. Before submission the body goes back into `paper.md`
+with the YAML header the bot expects, `references.bib` becomes `paper.bib`, and the
+bot's pandoc run produces the published PDF.
 
 ## Before submission
 

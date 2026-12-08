@@ -2,47 +2,85 @@
 %
 % Build: latexmk -pdf main.tex        (runs pdflatex + bibtex, three passes)
 %
-% Layout note: joss.cls is not distributed with TeX Live, and this repository is
-% offline to github.com from the machine the draft was built on, so the front
-% matter below reproduces the JOSS layout with the article class. The published
-% PDF is produced by the JOSS editorial bot from paper.md and paper.bib; content
-% from this file is ported there before submission.
+% Layout: JOSS does not publish from LaTeX. The submission is paper.md plus
+% paper.bib, and the editorial pipeline (openjournals/inara) renders that Markdown
+% through an article-class template -- there is no joss.cls. This file ports that
+% template: the geometry with a leaf margin, the sans body type, the logo header,
+% the margin-note block and the citation footer. logo.png comes from
+% openjournals/inara/resources/joss. Content is ported back to paper.md before
+% submission.
 
-\documentclass[10pt,a4paper]{article}
+\documentclass[10pt,a4paper,onecolumn]{article}
 
-\usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{newtxtext,newtxmath}
-\usepackage[a4paper,top=2.2cm,bottom=2.4cm,left=2.7cm,right=2.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[default]{sourcesanspro}
+\usepackage[scaled=0.86]{sourcecodepro}
+\usepackage[top=3.5cm,bottom=3cm,right=1.5cm,left=1.0cm,
+            headheight=2.45cm,reversemp,includemp,marginparwidth=4.5cm]{geometry}
+\usepackage{marginnote}
+\usepackage[rgb,svgnames]{xcolor}
 \usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage[round,authoryear]{natbib}
-\usepackage[hidelinks]{hyperref}
-\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
 \usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage[round,authoryear]{natbib}
+\usepackage{hyperref}
 
-\titleformat{\section}{\normalfont\large\bfseries}{}{0em}{}[\vspace{-0.55em}\rule{\textwidth}{0.4pt}]
-\titlespacing*{\section}{0pt}{1.4em}{0.7em}
+\definecolor{linky}{rgb}{0.0,0.5,1.0}
+\hypersetup{colorlinks=true, linkcolor=linky, citecolor=linky, urlcolor=linky,
+  pdfauthor={Berry Lin},
+  pdftitle={Indexa: a local-first AI knowledge workspace built to be measured}}
+
+\titleformat{\section}{\normalfont\sffamily\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\sffamily\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.7em}{0.6em}
+
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.55em}
-\setlength{\abovedisplayskip}{4pt}
-\setlength{\belowdisplayskip}{4pt}
+\setlength{\emergencystretch}{3em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.25pt}
+\fancyhead[L]{\hspace{-0.75cm}\includegraphics[width=5.5cm]{joss/logo.png}}
+\fancyfoot[L]{\parbox[t]{0.98\headwidth}{\footnotesize\sffamily
+  Berry Lin (2026). Indexa: a local-first AI knowledge workspace built to be
+  measured. \emph{Journal of Open Source Software}, draft (not yet submitted).}}
+\fancyfoot[R]{\sffamily\thepage}
+\makeatletter\let\ps@plain\ps@fancy\makeatother
+\fancyheadoffset[L]{4.5cm}
+\fancyfootoffset[L]{4.5cm}
 
 \newcommand{\code}[1]{\texttt{#1}}
 
 \begin{document}
-\thispagestyle{empty}
 
-\begin{center}
-{\footnotesize\sffamily SOFTWARE \,\textbullet\, REVIEW \,\textbullet\, REPRODUCIBILITY}\\[1.0em]
-{\LARGE\bfseries Indexa: a local-first AI knowledge workspace\\[0.22em]
-built to be measured}\\[1.4em]
-{\large Berry Lin}\\[0.35em]
-{\small\itshape Independent researcher}\\[0.35em]
-{\small\textcolor{red}{TODO before submission: ORCID and contact address}}
-\end{center}
+\vspace*{-1.2em}
+{\bfseries\LARGE Indexa: a local-first AI knowledge workspace\\[0.12em]
+built to be measured\par}
+\vspace{1.1em}
+{\bfseries\large Berry Lin\par}
+\vspace{0.3em}
+{\small Independent researcher\par}
+\vspace{0.3em}
+{\small\textcolor{red}{TODO before submission: ORCID and contact address}\par}
 
-\vspace{0.6em}
+\marginpar{%
+  \begin{flushleft}\sffamily\small
+  {\bfseries Status:} draft, not submitted\\[2mm]
+  {\bfseries Software}
+  \begin{itemize}\setlength{\itemsep}{0em}
+    \item \href{https://github.com/BerryUIKI/Indexa}{Repository}
+    \item Archive: pending (Zenodo)
+  \end{itemize}
+  \vspace{1mm}\noindent\hrulefill\par\vspace{1mm}
+  {\bfseries License}\\
+  The author retains copyright and releases the work under a Creative Commons
+  Attribution 4.0 International License (CC BY 4.0).
+  \end{flushleft}}
 
 \section*{Summary}
 
@@ -107,7 +145,7 @@ orphaned indexer holding the store. Everything else --- domain model, storage,
 parsing, retrieval, answering --- lives in the Python core, which serves an HTTP
 API bound to loopback and guarded by a per-launch bearer token; requests carrying
 an \code{Origin} header are rejected, and errors are returned as
-\code{application/problem+json}. There is no \code{/docs} and no
+\code{\mbox{application/problem+json}}. There is no \code{/docs} and no
 \code{/openapi.json} endpoint, because the API is a hostile-input surface rather
 than a developer convenience \citep{tauri,fastapi}.
 
@@ -182,7 +220,7 @@ Queries are written before the retriever is run, in five strata, and split 60/40
 stratum between development and held-out use.
 
 \begin{center}\small
-\begin{tabular}{llll}
+\begin{tabular}{l r l l}
 \toprule
 Stratum & Queries & dev / held-out & What it isolates \\
 \midrule
