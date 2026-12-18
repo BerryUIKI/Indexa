@@ -98,3 +98,7 @@ for attribution.
 
 Third-party components copied into or adapted for this repository are recorded
 in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Author
+
+Created by [BerryUIKI](https://berryuiki.com/). Project overview and research notes: [berryuiki.com/en/research/indexa/](https://berryuiki.com/en/research/indexa/).
