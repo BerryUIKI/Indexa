@@ -22,6 +22,7 @@ from indexa.domain.scope import Scope, TenantScope
 from indexa.storage import connection as connection_module
 from indexa.storage import schema_audit
 from indexa.storage.migrations import current_version, upgrade
+from indexa.storage.repositories.content import ContentRepository
 from indexa.storage.repositories.documents import DocumentRepository
 from indexa.storage.repositories.evidence import EvidenceRepository
 from indexa.storage.repositories.knowledge_bases import KnowledgeBaseRepository
@@ -49,6 +50,28 @@ class DatabaseSession:
 
     def evidence(self, scope: Scope) -> EvidenceRepository:
         return EvidenceRepository(self._connection, scope)
+
+    def content(self, scope: Scope) -> ContentRepository:
+        return ContentRepository(self._connection, scope)
+
+    @contextmanager
+    def transaction(self) -> Iterator[DatabaseSession]:
+        """Run a unit of work atomically on this session's connection.
+
+        ``BEGIN IMMEDIATE`` takes the write lock up front, so two writers queue
+        instead of one of them failing mid-transaction with a lock error. The
+        service layer owns the boundary; the repositories only issue statements.
+        """
+        if self._connection.in_transaction:
+            raise RuntimeError("a transaction is already open on this session")
+        self._connection.execute("BEGIN IMMEDIATE")
+        try:
+            yield self
+        except BaseException:
+            self._connection.execute("ROLLBACK")
+            raise
+        else:
+            self._connection.execute("COMMIT")
 
 
 class Database:

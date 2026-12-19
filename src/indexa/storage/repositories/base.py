@@ -22,10 +22,13 @@ Subclasses pass literal SQL fragments for ``table``, ``columns``, ``where``, and
 
 from __future__ import annotations
 
+import re
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from indexa.domain.scope import Scope, TenantScope
+
+_IDENTIFIER = re.compile(r"^[a-z_][a-z0-9_]*$")
 
 
 class RepositoryConfigurationError(RuntimeError):
@@ -43,6 +46,68 @@ class _RepositoryBase:
     @property
     def _scope_values(self) -> tuple[str, ...]:
         raise NotImplementedError
+
+    @property
+    def _scope_columns(self) -> tuple[tuple[str, str], ...]:
+        """The scope columns and their values, in the order they are bound."""
+        raise NotImplementedError
+
+    @staticmethod
+    def _check_identifier(name: str, *, what: str) -> str:
+        if not _IDENTIFIER.match(name):
+            raise RepositoryConfigurationError(f"{what} must be a plain identifier: {name!r}")
+        return name
+
+    def _insert(self, table: str, values: Mapping[str, object]) -> None:
+        """Insert one row whose tenant and Knowledge Base come from the scope.
+
+        Scope columns are never taken from ``values``: a caller cannot write a row
+        into another Knowledge Base through this helper.
+        """
+        self._check_identifier(table, what="table")
+        scope_columns = self._scope_columns
+        clash = sorted({column for column, _ in scope_columns}.intersection(values))
+        if clash:
+            raise RepositoryConfigurationError(
+                f"{table}: scope column(s) {', '.join(clash)} come from the repository scope"
+            )
+        for column in values:
+            self._check_identifier(column, what="column")
+        columns = [column for column, _ in scope_columns] + list(values)
+        placeholders = ", ".join("?" for _ in columns)
+        sql = f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders})"
+        self._connection.execute(sql, (*self._scope_values, *values.values()))
+
+    def _modify(
+        self,
+        table: str,
+        assignments: Mapping[str, object],
+        where: str,
+        params: Sequence[object] = (),
+    ) -> int:
+        """Modify scoped rows and return how many matched.
+
+        A row outside this repository's scope matches nothing: there is no way to
+        address another Knowledge Base's row through this helper.
+        """
+        if not assignments:
+            raise RepositoryConfigurationError("a modification needs at least one column")
+        self._check_identifier(table, what="table")
+        for column in assignments:
+            self._check_identifier(column, what="column")
+        clash = sorted({column for column, _ in self._scope_columns}.intersection(assignments))
+        if clash:
+            raise RepositoryConfigurationError(
+                f"{table}: scope column(s) {', '.join(clash)} cannot be reassigned"
+            )
+        setters = ", ".join(f"{column} = ?" for column in assignments)
+        sql = f"UPDATE {table} SET {setters} WHERE {self._scope_sql('')}"
+        if where:
+            sql += f" AND ({where})"
+        cursor = self._connection.execute(
+            sql, (*assignments.values(), *self._scope_values, *params)
+        )
+        return cursor.rowcount
 
     def _select(
         self,
@@ -116,6 +181,10 @@ class ScopedRepository(_RepositoryBase):
     def _scope_values(self) -> tuple[str, ...]:
         return (self._scope.tenant_id, self._scope.kb_id)
 
+    @property
+    def _scope_columns(self) -> tuple[tuple[str, str], ...]:
+        return (("tenant_id", self._scope.tenant_id), ("kb_id", self._scope.kb_id))
+
 
 class TenantScopedRepository(_RepositoryBase):
     """Base class for repositories that operate inside one tenant.
@@ -143,3 +212,7 @@ class TenantScopedRepository(_RepositoryBase):
     @property
     def _scope_values(self) -> tuple[str, ...]:
         return (self._scope.tenant_id,)
+
+    @property
+    def _scope_columns(self) -> tuple[tuple[str, str], ...]:
+        return (("tenant_id", self._scope.tenant_id),)

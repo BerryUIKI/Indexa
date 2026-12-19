@@ -10,6 +10,7 @@ from indexa.storage.migrations import (
     MIGRATIONS_DIR,
     MigrationError,
     current_version,
+    discover,
     upgrade,
 )
 
@@ -19,12 +20,12 @@ def _tables(connection) -> set[str]:
     return {row[0] for row in rows}
 
 
-def test_upgrade_applies_schema_v1(tmp_path: Path) -> None:
+def test_upgrade_applies_schema_v1_and_additive_migrations(tmp_path: Path) -> None:
     connection = connection_module.connect(tmp_path / "indexa.db")
     applied = upgrade(connection)
 
-    assert [migration.version for migration in applied] == [1]
-    assert current_version(connection) == 1
+    assert [migration.version for migration in applied] == [1, 2]
+    assert current_version(connection) == 2
     assert "knowledge_bases" in _tables(connection)
     assert "index_outbox" in _tables(connection)
 
@@ -34,7 +35,7 @@ def test_upgrade_is_idempotent(tmp_path: Path) -> None:
     upgrade(connection)
 
     assert upgrade(connection) == []
-    assert current_version(connection) == 1
+    assert current_version(connection) == 2
 
 
 def test_upgrade_records_checksum(tmp_path: Path) -> None:
@@ -65,15 +66,16 @@ def test_edited_migration_is_rejected(tmp_path: Path) -> None:
 def test_failed_migration_rolls_back(tmp_path: Path) -> None:
     migrations_copy = tmp_path / "migrations"
     shutil.copytree(MIGRATIONS_DIR, migrations_copy)
-    (migrations_copy / "0002_broken.sql").write_text(
+    next_version = max(migration.version for migration in discover(migrations_copy)) + 1
+    (migrations_copy / f"{next_version:04d}_broken.sql").write_text(
         "CREATE TABLE broken (id TEXT);\nCREATE TABLE broken (id TEXT);\n", encoding="utf-8"
     )
 
     connection = connection_module.connect(tmp_path / "indexa.db")
-    with pytest.raises(MigrationError, match="migration 2 failed"):
+    with pytest.raises(MigrationError, match=f"migration {next_version} failed"):
         upgrade(connection, directory=migrations_copy)
 
-    assert current_version(connection) == 1
+    assert current_version(connection) == 2
     assert "broken" not in _tables(connection)
 
 

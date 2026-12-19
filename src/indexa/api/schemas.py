@@ -150,6 +150,61 @@ class DocumentSummary(BaseModel):
         )
 
 
+class ImportRequest(BaseModel):
+    """A file or folder to import, or to rescan when it was imported before."""
+
+    path: str = Field(
+        min_length=1,
+        description="Absolute path to a file or a folder. Links and junctions are rejected.",
+    )
+    storage_mode: StorageMode = Field(
+        default="managed",
+        description="Storage mode for Sources created by this import. Managed copies the "
+        "bytes into the Knowledge Base; Linked keeps them in place and stores the "
+        "extraction text only.",
+    )
+    keep_snapshot: bool = Field(
+        default=False,
+        description="Linked storage only: keep a compressed snapshot of every version so "
+        "the original bytes remain available. Managed Sources always keep their bytes.",
+    )
+
+
+class ImportIssue(BaseModel):
+    """One path that was not imported as a Source change, and why."""
+
+    path: str
+    reason: str = Field(
+        description="A stable reason: unreadable, unreadable-directory, "
+        "file-changed-during-hash, symlink, junction, special-file, ambiguous-move."
+    )
+
+
+class ImportReport(BaseModel):
+    """What one import or rescan did."""
+
+    path: str = Field(description="The normalised absolute path that was scanned.")
+    storage_mode: StorageMode = Field(
+        description="The storage mode this call asked for; existing Sources keep their own."
+    )
+    scanned: int = Field(description="Regular files examined, including failed ones.")
+    created: int = Field(description="New Sources registered by this scan.")
+    moved: int = Field(description="Existing Sources found at a new path or hard link.")
+    updated: int = Field(description="Existing Sources whose content changed: a new version.")
+    unchanged: int = Field(description="Existing Sources whose content is the same.")
+    deduplicated: int = Field(
+        description="Content versions whose bytes were already stored in this Knowledge "
+        "Base, so no second copy was written."
+    )
+    missing: int = Field(
+        description="Sources that lost their last current location in this scan and became missing."
+    )
+    skipped: int = Field(description="Links, junctions, and special files that were skipped.")
+    failed: int = Field(description="Entries in errors that could not be imported.")
+    errors: list[ImportIssue]
+    warnings: list[ImportIssue]
+
+
 class EvidenceResolution(BaseModel):
     """One anchor resolved to the text it names (ADR-006, CIT-1)."""
 

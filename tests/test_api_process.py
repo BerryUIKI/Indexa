@@ -73,7 +73,7 @@ def test_the_process_announces_its_port_and_serves(tmp_path: Path, token: str) -
         assert content_type.startswith("application/json")
         payload = json.loads(body)
         assert payload["status"] == "ok"
-        assert payload["schema_version"] == 1
+        assert payload["schema_version"] == 2
 
         status, content_type, body = _get(url)
         assert status == 401

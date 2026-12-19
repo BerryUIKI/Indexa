@@ -85,6 +85,7 @@ are indistinguishable (ADR-002 invariant I8).
 | GET | `/v1/knowledge-bases/{kb_id}/documents` | Page of Documents, optional `source_id` filter |
 | GET | `/v1/knowledge-bases/{kb_id}/documents/{document_id}` | One Document |
 | GET | `/v1/knowledge-bases/{kb_id}/evidence/{evidence_span_id}` | An anchor resolved to text |
+| POST | `/v1/knowledge-bases/{kb_id}/imports` | Import or rescan a file or folder; returns an `ImportReport` |
 
 List endpoints take `limit` (1–200, default 50) and `offset` and return
 `{"items", "total", "limit", "offset"}`.
@@ -125,6 +126,62 @@ and the slice the anchor now points at — never a redirect to newer text. A spa
 that falls outside the extraction returns `invalid_reason: "span-out-of-range"` and
 `quote: null`.
 
+## Importing and rescanning
+
+`POST /v1/knowledge-bases/{kb_id}/imports` is the write path of the identity chain
+(ADR-004, ADR-005):
+
+```json
+{
+  "path": "C:\\Users\\me\\Documents\\notes",
+  "storage_mode": "managed",
+  "keep_snapshot": false
+}
+```
+
+`path` must be an absolute path to a regular file or a directory; links and
+junctions are rejected, and links, junctions, and special files found inside the
+tree are skipped and counted, never followed. `storage_mode` (`managed` or
+`linked`) and `keep_snapshot` (Linked only) apply to Sources the call creates;
+an existing Source keeps the mode it was created with.
+
+Calling the endpoint again on the same folder is the manual rescan. A file whose
+size and modification time match its current observation is unchanged and is not
+hashed again; any difference is hashed. A changed file gets a new
+`ContentVersion` and the old one is retained; a rename or move keeps the Source
+id and closes the old location as history; a file that disappears closes its
+location and sets the Source to `missing`, keeping its versions. An identical
+file in the same Knowledge Base reuses the stored bytes (`content_blobs`, one
+copy per hash per KB); no hash lookup ever crosses Knowledge Bases.
+
+```json
+{
+  "path": "C:\\Users\\me\\Documents\\notes",
+  "storage_mode": "managed",
+  "scanned": 12,
+  "created": 10,
+  "moved": 1,
+  "updated": 1,
+  "unchanged": 0,
+  "deduplicated": 2,
+  "missing": 0,
+  "skipped": 1,
+  "failed": 0,
+  "errors": [],
+  "warnings": []
+}
+```
+
+`errors` and `warnings` list `{"path", "reason"}` entries — for example
+`unreadable`, `file-changed-during-hash`, `symlink`, `ambiguous-move` — so a
+failed file is visible rather than fatal to the import. A missing or foreign
+Knowledge Base is the same 404 before the path is examined; an unusable path is a
+400 with `type` `urn:indexa:problem:invalid-import-path`.
+
+New Sources start in state `registered`; parsing and indexing are the next
+milestone (issues #15, #16). Managed bytes and Linked snapshots live beside the
+database under `blobs/<kb_id>/<hash[:2]>/<hash>` (a snapshot ends in `.gz`).
+
 ## Changing the contract
 
 The document is generated from the application and committed. After changing a
@@ -144,8 +201,8 @@ what an operation means requires `/v2`.
 
 ## What is not here yet
 
-- Write routes. They arrive with the ingestion service that owns their transaction
-  boundaries.
+- Write routes other than import/rescan: creating and deleting Knowledge Bases and
+  managing Sources arrive with their own issues.
 - Search and answer endpoints. They need the retrieval pipeline from G4.
 - Per-principal authorization. The desktop has one principal (ADR-012); the token
   carries no scopes.

@@ -21,8 +21,9 @@ from fastapi import Depends, FastAPI
 from indexa import __version__
 from indexa.api import problems
 from indexa.api.config import ApiConfig
-from indexa.api.routes import documents, evidence, health, knowledge_bases, sources
+from indexa.api.routes import documents, evidence, health, imports, knowledge_bases, sources
 from indexa.api.security import guard
+from indexa.ingestion.blobs import BlobStore
 from indexa.storage.database import Database
 
 API_VERSION = "1.0.0"
@@ -62,6 +63,7 @@ TAGS = [
     {"name": "knowledge-bases", "description": "The Knowledge Bases on this installation."},
     {"name": "sources", "description": "Files and locations a Knowledge Base knows about."},
     {"name": "documents", "description": "Documents produced from a Source."},
+    {"name": "imports", "description": "Import a file or folder and rescan it."},
     {
         "name": "evidence",
         "description": "Resolve a citation anchor to the text it names.",
@@ -107,6 +109,8 @@ def create_app(config: ApiConfig, *, on_ready: Callable[[], None] | None = None)
     )
     app.state.config = config
     app.state.database = database
+    # Blobs live beside the database: <database directory>/blobs/<kb_id>/...
+    app.state.blob_store = BlobStore(config.db_path.parent / "blobs")
 
     problems.install(app)
 
@@ -116,6 +120,7 @@ def create_app(config: ApiConfig, *, on_ready: Callable[[], None] | None = None)
         sources.router,
         documents.router,
         evidence.router,
+        imports.router,
     ):
         app.include_router(router, prefix=PREFIX, dependencies=[Depends(guard)])
 

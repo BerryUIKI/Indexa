@@ -22,6 +22,12 @@ At startup and in CI, the schema audit introspects `sqlite_master` and fails on 
 isolation violation. It checks the database that exists, not the migration text, so
 anything a future migration adds is audited too.
 
+## Additive migrations
+
+- `0002_ingest_observations.sql` — adds nullable `size_bytes` and `mtime_ns` to
+  `source_locations`, so a manual rescan can skip hashing a file whose metadata is
+  unchanged. No table or constraint changes; the audit covers the table unchanged.
+
 ## Tables
 
 | Group | Tables | ADR |

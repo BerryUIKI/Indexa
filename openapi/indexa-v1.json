@@ -835,6 +835,114 @@
           }
         }
       }
+    },
+    "/v1/knowledge-bases/{kb_id}/imports": {
+      "post": {
+        "tags": [
+          "imports"
+        ],
+        "summary": "Import or rescan a file or folder",
+        "description": "Walks an absolute path without following links and registers or refreshes its files as Sources: identity (ADR-004), per-KB content deduplication, Managed or Linked storage, and a new version when the bytes changed. Calling it again on the same folder is the manual rescan: unchanged files are skipped on their size and modification time, edits create a new version and keep the old one, renames and moves keep the Source id, and files that disappeared set their Source to missing. A second identical file in the same Knowledge Base reuses the stored bytes; no lookup ever crosses Knowledge Bases.",
+        "operationId": "importPath",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Kb Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The bearer token is missing or does not match this launch.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not a loopback peer or sent a browser Origin header.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A path, query, or body value did not validate.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected failure. The detail is deliberately empty.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The import path is empty, relative, a link, or not a regular file or directory.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Knowledge Base with that id exists in this installation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1051,6 +1159,153 @@
           "schema_version"
         ],
         "title": "Health"
+      },
+      "ImportIssue": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "A stable reason: unreadable, unreadable-directory, file-changed-during-hash, symlink, junction, special-file, ambiguous-move."
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "reason"
+        ],
+        "title": "ImportIssue",
+        "description": "One path that was not imported as a Source change, and why."
+      },
+      "ImportReport": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "The normalised absolute path that was scanned."
+          },
+          "storage_mode": {
+            "type": "string",
+            "enum": [
+              "managed",
+              "linked"
+            ],
+            "title": "Storage Mode",
+            "description": "The storage mode this call asked for; existing Sources keep their own."
+          },
+          "scanned": {
+            "type": "integer",
+            "title": "Scanned",
+            "description": "Regular files examined, including failed ones."
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created",
+            "description": "New Sources registered by this scan."
+          },
+          "moved": {
+            "type": "integer",
+            "title": "Moved",
+            "description": "Existing Sources found at a new path or hard link."
+          },
+          "updated": {
+            "type": "integer",
+            "title": "Updated",
+            "description": "Existing Sources whose content changed: a new version."
+          },
+          "unchanged": {
+            "type": "integer",
+            "title": "Unchanged",
+            "description": "Existing Sources whose content is the same."
+          },
+          "deduplicated": {
+            "type": "integer",
+            "title": "Deduplicated",
+            "description": "Content versions whose bytes were already stored in this Knowledge Base, so no second copy was written."
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing",
+            "description": "Sources that lost their last current location in this scan and became missing."
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped",
+            "description": "Links, junctions, and special files that were skipped."
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed",
+            "description": "Entries in errors that could not be imported."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ImportIssue"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ImportIssue"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "storage_mode",
+          "scanned",
+          "created",
+          "moved",
+          "updated",
+          "unchanged",
+          "deduplicated",
+          "missing",
+          "skipped",
+          "failed",
+          "errors",
+          "warnings"
+        ],
+        "title": "ImportReport",
+        "description": "What one import or rescan did."
+      },
+      "ImportRequest": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Path",
+            "description": "Absolute path to a file or a folder. Links and junctions are rejected."
+          },
+          "storage_mode": {
+            "type": "string",
+            "enum": [
+              "managed",
+              "linked"
+            ],
+            "title": "Storage Mode",
+            "description": "Storage mode for Sources created by this import. Managed copies the bytes into the Knowledge Base; Linked keeps them in place and stores the extraction text only.",
+            "default": "managed"
+          },
+          "keep_snapshot": {
+            "type": "boolean",
+            "title": "Keep Snapshot",
+            "description": "Linked storage only: keep a compressed snapshot of every version so the original bytes remain available. Managed Sources always keep their bytes.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "title": "ImportRequest",
+        "description": "A file or folder to import, or to rescan when it was imported before."
       },
       "KnowledgeBaseSummary": {
         "properties": {
@@ -1471,6 +1726,10 @@
     {
       "name": "documents",
       "description": "Documents produced from a Source."
+    },
+    {
+      "name": "imports",
+      "description": "Import a file or folder and rescan it."
     },
     {
       "name": "evidence",
