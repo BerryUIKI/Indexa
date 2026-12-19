@@ -27,6 +27,10 @@ anything a future migration adds is audited too.
 - `0002_ingest_observations.sql` — adds nullable `size_bytes` and `mtime_ns` to
   `source_locations`, so a manual rescan can skip hashing a file whose metadata is
   unchanged. No table or constraint changes; the audit covers the table unchanged.
+- `0003_extraction_sections_and_immutability.sql` — adds `sections_json` to
+  `extractions` for the Markdown section tree and adds an `extractions_immutable`
+  trigger that refuses every change except `is_current`, so re-parsing must
+  insert a new row (ADR-006).
 
 ## Tables
 
@@ -118,20 +122,23 @@ principal_id)` and is what almost everything uses. `TenantScopedRepository` take
 no `kb_id` column because it is the thing KB scoping points at.
 
 Schema v1 ships `KnowledgeBaseRepository`, `SourceRepository`,
-`DocumentRepository`, and `EvidenceRepository`. `EvidenceRepository.resolve` joins
-an anchor to its extraction, document, and source in one scoped read; it is the
-storage half of the citation-resolution endpoint. Write methods arrive with the
-ingestion service that owns their transaction boundaries; adding them now would fix
-a shape before the caller exists.
+`DocumentRepository`, `ContentRepository`, `ExtractionRepository`, and
+`EvidenceRepository`. `EvidenceRepository.resolve` joins an anchor to its
+extraction, document, and source in one scoped read; it is the storage half of
+the citation-resolution endpoint. The ingestion service owns import/rescan write
+transactions and the parsing service owns extraction write transactions; both
+use scope-bound repositories. `ExtractionRepository` has no statement that
+changes extraction content, and the database trigger enforces the same rule.
 
 ## Not yet implemented
 
-Schema v1 and the repository base are one part of G3. Still open in G3:
+Schema v1 and the repository base are one part of G3. G4 adds the vertical-slice
+services; see [Import](api-v1.md#importing-and-rescanning) and
+[Parsing v1](parsing-v1.md). Still open in G4:
 
-- Write paths on the repositories, with the ingestion service that owns them.
-- Migration tests against a real pre-v1 database — there is no earlier version yet,
-  so the test suite covers apply, idempotency, checksum drift, and rollback.
-- The evaluation harness from ADR-011.
+- Parse and index jobs, retries, and job-state API routes (issue #16).
+- Chunking, embeddings, Qdrant outbox, and retrieval (issues #16, #17).
+- Answer generation and citation verification (issues #18, #19).
 
 OpenAPI v1 and the service boundary are implemented; see [API v1](api-v1.md) and
 [ADR-015](adr/0015-local-service-boundary.md). Sidecar supervision is implemented;

@@ -25,6 +25,10 @@ class ContentRepository(ScopedRepository):
             self.VERSIONS, VERSION_COLUMNS, "document_id = ? AND is_current = 1", (document_id,)
         )
 
+    def get_version(self, version_id: str) -> sqlite3.Row | None:
+        """Return one ContentVersion in the current Knowledge Base, or ``None``."""
+        return self._select_one(self.VERSIONS, VERSION_COLUMNS, "id = ?", (version_id,))
+
     def current_versions(self) -> list[sqlite3.Row]:
         """Return the current ContentVersion of every Document in scope."""
         return self._select(

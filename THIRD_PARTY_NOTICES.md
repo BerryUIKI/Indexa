@@ -6,6 +6,13 @@ This file records third-party components that are copied into or adapted for
 this repository. It does not cover dependencies resolved at build time; those
 are tracked by the package managers and checked in CI.
 
+## Runtime dependencies
+
+Direct runtime dependencies are not copied into this repository. Their licences
+are reviewed in [`tools/check_dependencies.py`](tools/check_dependencies.py):
+`fastapi` (MIT), `uvicorn` (BSD-3-Clause), and `pdfplumber` (MIT), the PDF
+parser selected by ADR-009. Transitive packages are pinned in `uv.lock`.
+
 ## Reused source
 
 _None yet._

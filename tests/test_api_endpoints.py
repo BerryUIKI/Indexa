@@ -16,7 +16,7 @@ def test_health_reports_the_schema_version(api: TestClient, auth: dict[str, str]
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "ok"
-    assert body["schema_version"] == 2
+    assert body["schema_version"] == 3
     assert body["version"]
 
 

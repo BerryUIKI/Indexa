@@ -106,6 +106,9 @@ def test_a_tampered_extraction_reports_an_invalid_citation(
 ) -> None:
     make_kb("kb-a")
     seeded = seed(db, tenant, "kb-a")
+    # Simulate damage that bypasses the extraction immutability trigger: the
+    # resolver must still detect drift and report the anchor invalid (ADR-006).
+    db.execute("DROP TRIGGER extractions_immutable")
     db.execute(
         "UPDATE extractions SET text = 'the text changed underneath' WHERE id = ?",
         (seeded["extraction"],),
@@ -128,6 +131,7 @@ def test_a_span_past_the_end_of_the_extraction_is_invalid(
     make_kb: Callable[[str], str],
 ) -> None:
     graph = _kb_with_text(db, tenant, make_kb, text="short", char_start=0, char_end=4)
+    db.execute("DROP TRIGGER extractions_immutable")
     db.execute("UPDATE extractions SET text = 'shrunk' WHERE id = 'ext'")
     db.execute("UPDATE evidence_spans SET char_end = 999 WHERE id = 'ev'")
 

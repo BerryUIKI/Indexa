@@ -37,6 +37,8 @@ APPROVED: dict[str, str] = {
     "fastapi": "MIT",
     # ASGI server the Tauri shell starts as the Python core.
     "uvicorn": "BSD-3-Clause",
+    # Text and table extraction from text-based PDFs (ADR-009).
+    "pdfplumber": "MIT",
 }
 
 

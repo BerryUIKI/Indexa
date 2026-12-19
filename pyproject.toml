@@ -9,6 +9,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Indexa contributors" }]
 dependencies = [
     "fastapi>=0.115",
+    "pdfplumber>=0.11",
     "uvicorn>=0.32",
 ]
 

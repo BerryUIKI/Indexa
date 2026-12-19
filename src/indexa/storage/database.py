@@ -25,6 +25,7 @@ from indexa.storage.migrations import current_version, upgrade
 from indexa.storage.repositories.content import ContentRepository
 from indexa.storage.repositories.documents import DocumentRepository
 from indexa.storage.repositories.evidence import EvidenceRepository
+from indexa.storage.repositories.extractions import ExtractionRepository
 from indexa.storage.repositories.knowledge_bases import KnowledgeBaseRepository
 from indexa.storage.repositories.sources import SourceRepository
 
@@ -53,6 +54,9 @@ class DatabaseSession:
 
     def content(self, scope: Scope) -> ContentRepository:
         return ContentRepository(self._connection, scope)
+
+    def extractions(self, scope: Scope) -> ExtractionRepository:
+        return ExtractionRepository(self._connection, scope)
 
     @contextmanager
     def transaction(self) -> Iterator[DatabaseSession]:

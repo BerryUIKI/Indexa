@@ -5,14 +5,22 @@ filesystem, decides identity, and writes through scope-bound repositories. It
 contains no SQL; every statement lives in ``indexa.storage``.
 """
 
-from indexa.ingestion.blobs import BlobContentMismatch, BlobStore, BlobStoreError
+from indexa.ingestion.blobs import (
+    BlobContentMismatch,
+    BlobSourceUnreadable,
+    BlobStore,
+    BlobStoreError,
+    BlobTooLarge,
+)
 from indexa.ingestion.filesystem import ImportPathError
 from indexa.ingestion.service import ImportIssue, ImportReport, IngestionService
 
 __all__ = [
     "BlobContentMismatch",
+    "BlobSourceUnreadable",
     "BlobStore",
     "BlobStoreError",
+    "BlobTooLarge",
     "ImportIssue",
     "ImportPathError",
     "ImportReport",

@@ -29,6 +29,8 @@ self-hosted server edition planned.
 - [API v1](docs/api-v1.md): how the shell starts the core, the auth and error
   envelope, and the routes. The contract itself is
   [`openapi/indexa-v1.json`](openapi/indexa-v1.json).
+- [Parsing v1](docs/parsing-v1.md): the parser interface, deterministic text and
+  code-point offsets, extraction metadata, failure reasons, and limits.
 - [Desktop supervision](docs/desktop-supervision.md): the launch contract between
   the Tauri shell and the Python core, and the restart and cleanup guarantees.
 - [Evaluation](docs/eval/annotation-guide.md): the annotation rubric for CIT-2/3/4,

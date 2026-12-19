@@ -178,9 +178,11 @@ failed file is visible rather than fatal to the import. A missing or foreign
 Knowledge Base is the same 404 before the path is examined; an unusable path is a
 400 with `type` `urn:indexa:problem:invalid-import-path`.
 
-New Sources start in state `registered`; parsing and indexing are the next
-milestone (issues #15, #16). Managed bytes and Linked snapshots live beside the
-database under `blobs/<kb_id>/<hash[:2]>/<hash>` (a snapshot ends in `.gz`).
+New Sources start in state `registered`. Parsing runs through the core's
+parsing service into immutable Extractions ([Parsing v1](parsing-v1.md)); parse
+jobs and indexing are the next milestone (issue #16). Managed bytes and Linked
+snapshots live beside the database under `blobs/<kb_id>/<hash[:2]>/<hash>` (a
+snapshot ends in `.gz`).
 
 ## Changing the contract
 
