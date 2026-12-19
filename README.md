@@ -38,7 +38,8 @@ self-hosted server edition planned.
   [public-slice provenance](docs/eval/public-slice.md), and the
   [private-slice procedure](docs/eval/private-slice.md).
 - [MVP scope](docs/mvp-scope.md): MVP-0/1/2 boundaries, exit criteria, and
-  deferred capabilities.
+  deferred capabilities; the [G4 issue drafts](docs/g4-issues.md) break the
+  vertical slice into issues.
 - [Contributing](CONTRIBUTING.md): English-only documentation, trunk-based
   development, commit conventions.
 
