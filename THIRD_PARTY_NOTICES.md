@@ -10,8 +10,11 @@ are tracked by the package managers and checked in CI.
 
 Direct runtime dependencies are not copied into this repository. Their licences
 are reviewed in [`tools/check_dependencies.py`](tools/check_dependencies.py):
-`fastapi` (MIT), `uvicorn` (BSD-3-Clause), and `pdfplumber` (MIT), the PDF
-parser selected by ADR-009. Transitive packages are pinned in `uv.lock`.
+`fastapi` (MIT), `uvicorn` (BSD-3-Clause), `pdfplumber` (MIT), the PDF parser
+selected by ADR-009; `qdrant-client` (Apache-2.0), the embedded vector store
+(ADR-003); `onnxruntime` (MIT), `numpy` (BSD-3-Clause), and `tokenizers`
+(Apache-2.0), the BGE-M3 ONNX embedding tier (S4). Transitive packages are
+pinned in `uv.lock`.
 
 ## Reused source
 

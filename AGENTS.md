@@ -126,6 +126,7 @@ and internal structure do not need one.
 ## Where the current truth lives
 
 `docs/engineering-process.md` (gates, quality budgets, rollback), `docs/schema-v1.md`,
-`docs/api-v1.md`, `docs/desktop-supervision.md`, `docs/mvp-scope.md`, and
-`docs/adr/README.md` (the ADR index). Read the relevant one before changing behavior in
+`docs/api-v1.md`, `docs/parsing-v1.md`, `docs/indexing-v1.md`,
+`docs/desktop-supervision.md`, `docs/mvp-scope.md`, and `docs/adr/README.md` (the
+ADR index). Read the relevant one before changing behavior in
 that area instead of inferring it from code alone.

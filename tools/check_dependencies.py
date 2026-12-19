@@ -39,6 +39,14 @@ APPROVED: dict[str, str] = {
     "uvicorn": "BSD-3-Clause",
     # Text and table extraction from text-based PDFs (ADR-009).
     "pdfplumber": "MIT",
+    # Embedded vector store, one local collection per Knowledge Base (ADR-003).
+    "qdrant-client": "Apache-2.0",
+    # ONNX Runtime CPU inference for the BGE-M3 dense + sparse tier (S4).
+    "onnxruntime": "MIT",
+    # Array maths for the ONNX embedding tier (S4).
+    "numpy": "BSD-3-Clause",
+    # Tokenizer for the BGE-M3 ONNX tier (S4).
+    "tokenizers": "Apache-2.0",
 }
 
 

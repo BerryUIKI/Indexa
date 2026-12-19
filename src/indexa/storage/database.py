@@ -22,11 +22,15 @@ from indexa.domain.scope import Scope, TenantScope
 from indexa.storage import connection as connection_module
 from indexa.storage import schema_audit
 from indexa.storage.migrations import current_version, upgrade
+from indexa.storage.repositories.chunks import ChunkRepository
 from indexa.storage.repositories.content import ContentRepository
 from indexa.storage.repositories.documents import DocumentRepository
 from indexa.storage.repositories.evidence import EvidenceRepository
 from indexa.storage.repositories.extractions import ExtractionRepository
+from indexa.storage.repositories.generations import GenerationRepository
+from indexa.storage.repositories.jobs import JobRepository
 from indexa.storage.repositories.knowledge_bases import KnowledgeBaseRepository
+from indexa.storage.repositories.outbox import IndexOutboxRepository
 from indexa.storage.repositories.sources import SourceRepository
 
 
@@ -57,6 +61,18 @@ class DatabaseSession:
 
     def extractions(self, scope: Scope) -> ExtractionRepository:
         return ExtractionRepository(self._connection, scope)
+
+    def jobs(self, scope: Scope) -> JobRepository:
+        return JobRepository(self._connection, scope)
+
+    def generations(self, scope: Scope) -> GenerationRepository:
+        return GenerationRepository(self._connection, scope)
+
+    def chunks(self, scope: Scope) -> ChunkRepository:
+        return ChunkRepository(self._connection, scope)
+
+    def outbox(self, scope: Scope) -> IndexOutboxRepository:
+        return IndexOutboxRepository(self._connection, scope)
 
     @contextmanager
     def transaction(self) -> Iterator[DatabaseSession]:

@@ -20,6 +20,7 @@ The process reads its configuration from the environment and nothing else:
 | `INDEXA_API_HOST` | no | Loopback host. Default `127.0.0.1`. |
 | `INDEXA_API_PORT` | no | Port. Default `0`, meaning the operating system assigns one. |
 | `INDEXA_SHUTDOWN_ON_STDIN` | no | When `1`, exit cleanly as soon as stdin closes. The shell sets it; a hand-started process should not. |
+| `INDEXA_MODEL_DIR` | no | Directory holding the gitignored BGE-M3 ONNX artifacts. Absent, the worker uses the deterministic `hashing-v1` tier. |
 
 ```powershell
 $env:INDEXA_API_TOKEN = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
@@ -86,6 +87,13 @@ are indistinguishable (ADR-002 invariant I8).
 | GET | `/v1/knowledge-bases/{kb_id}/documents/{document_id}` | One Document |
 | GET | `/v1/knowledge-bases/{kb_id}/evidence/{evidence_span_id}` | An anchor resolved to text |
 | POST | `/v1/knowledge-bases/{kb_id}/imports` | Import or rescan a file or folder; returns an `ImportReport` |
+| POST | `/v1/knowledge-bases/{kb_id}/jobs` | Queue an import, parse, or index job |
+| GET | `/v1/knowledge-bases/{kb_id}/jobs` | Page of jobs, optional `state` and `kind` filters |
+| GET | `/v1/knowledge-bases/{kb_id}/jobs/{job_id}` | One job with state, progress, error, result |
+| POST | `/v1/knowledge-bases/{kb_id}/indexes` | Queue a new index generation build |
+| GET | `/v1/knowledge-bases/{kb_id}/index` | Active generation, generations, outbox counts, dead letters |
+| POST | `/v1/knowledge-bases/{kb_id}/index/reconcile` | Compare the active index with SQLite and enqueue repairs |
+| POST | `/v1/knowledge-bases/{kb_id}/index/dead-letters/retry` | Return dead-letter outbox rows to pending |
 
 List endpoints take `limit` (1–200, default 50) and `offset` and return
 `{"items", "total", "limit", "offset"}`.
@@ -179,10 +187,50 @@ Knowledge Base is the same 404 before the path is examined; an unusable path is 
 400 with `type` `urn:indexa:problem:invalid-import-path`.
 
 New Sources start in state `registered`. Parsing runs through the core's
-parsing service into immutable Extractions ([Parsing v1](parsing-v1.md)); parse
-jobs and indexing are the next milestone (issue #16). Managed bytes and Linked
-snapshots live beside the database under `blobs/<kb_id>/<hash[:2]>/<hash>` (a
-snapshot ends in `.gz`).
+parsing service into immutable Extractions ([Parsing v1](parsing-v1.md)).
+Managed bytes and Linked snapshots live beside the database under
+`blobs/<kb_id>/<hash[:2]>/<hash>` (a snapshot ends in `.gz`).
+
+## Background jobs and the index
+
+The core's background worker executes persisted jobs and maintains the index
+([Indexing v1](indexing-v1.md)). A job starts `queued` and moves to `running`,
+then `succeeded` or `failed`; `progress`, `total`, `attempts`, `error`, and
+`result` are visible:
+
+```json
+{
+  "kind": "parse",
+  "path": null,
+  "storage_mode": "managed",
+  "keep_snapshot": false,
+  "content_version_id": null
+}
+```
+
+- `kind: "import"` requires `path` and accepts `storage_mode` and
+  `keep_snapshot`.
+- `kind: "parse"` takes an optional `content_version_id`; omitted, it parses
+  every current ContentVersion with no current Extraction.
+- `kind: "index"` takes no path or version. `POST /indexes` is the shorthand for
+  queueing it with the configured embedding tier and chunker.
+- For every other kind, supplying `path` or `content_version_id` is a
+  `422 validation-error`.
+
+A job row is durable. On restart, jobs left `running` return to the queue and
+resume from their persisted checkpoint; a parse job does not reparse processed
+targets, and an index job continues the generation recorded in its checkpoint.
+A failed parse reports `parsed`, `failed`, and `failures` with stable reasons; a
+failed index reports the generation and error and leaves it non-active.
+
+`GET /index` reports the active generation (or null), every generation, outbox
+counts by state (`pending`, `leased`, `applied`, `dead`), and up to 100 visible
+dead-letter rows. `POST /index/reconcile` returns `generation_id`, `expected`,
+`actual`, `missing`, `orphaned`, and `repaired`; queued repairs are applied by
+the worker. `POST /index/dead-letters/retry` resets dead rows to pending and
+returns `{"requeued": n}`. A job id that is absent or belongs to another
+Knowledge Base is the same `404` with
+`type: "urn:indexa:problem:job-not-found"`.
 
 ## Changing the contract
 
@@ -203,8 +251,8 @@ what an operation means requires `/v2`.
 
 ## What is not here yet
 
-- Write routes other than import/rescan: creating and deleting Knowledge Bases and
-  managing Sources arrive with their own issues.
+- Write routes for creating and deleting Knowledge Bases and managing Sources.
+  The outbox already supports dropping a Knowledge Base's collection.
 - Search and answer endpoints. They need the retrieval pipeline from G4.
 - Per-principal authorization. The desktop has one principal (ADR-012); the token
   carries no scopes.

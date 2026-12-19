@@ -31,6 +31,8 @@ self-hosted server edition planned.
   [`openapi/indexa-v1.json`](openapi/indexa-v1.json).
 - [Parsing v1](docs/parsing-v1.md): the parser interface, deterministic text and
   code-point offsets, extraction metadata, failure reasons, and limits.
+- [Indexing v1](docs/indexing-v1.md): chunking, embeddings, the Qdrant outbox
+  worker, generations, reconciliation, and durable import/parse/index jobs.
 - [Desktop supervision](docs/desktop-supervision.md): the launch contract between
   the Tauri shell and the Python core, and the restart and cleanup guarantees.
 - [Evaluation](docs/eval/annotation-guide.md): the annotation rubric for CIT-2/3/4,

@@ -31,6 +31,10 @@ anything a future migration adds is audited too.
   `extractions` for the Markdown section tree and adds an `extractions_immutable`
   trigger that refuses every change except `is_current`, so re-parsing must
   insert a new row (ADR-006).
+- `0004_index_jobs.sql` — adds `jobs`, the persisted state for import, parse,
+  and index jobs: immutable `payload`, resumable `checkpoint`, visible
+  `progress`/`total`, `result`, and `error` (ADR-008, issue #16). The audit covers
+  the new KB-scoped table unchanged.
 
 ## Tables
 
@@ -40,6 +44,7 @@ anything a future migration adds is audited too.
 | Knowledge Base | `knowledge_bases` | 002, 012 |
 | Identity chain | `sources`, `source_locations`, `documents`, `content_versions`, `extractions` | 004 |
 | Index | `index_generations`, `chunks`, `index_outbox` | 008 |
+| Jobs | `jobs` | 008 |
 | Deduplication | `content_blobs` | 002 |
 | Claims | `claims`, `evidence_spans`, `claim_occurrences`, `claim_evidence_spans`, `claim_evidence_claims`, `claim_relations`, `inference_steps` | 007 |
 | Artifacts | `artifacts`, `artifact_versions`, `artifact_claims`, `verifications` | 007 |
@@ -75,9 +80,9 @@ check it. Deferred means the constraint needs code that does not exist yet.
 | ADR-007 C6 — multi-hop conclusions have an inference step | Deferred (needs the generation pipeline) |
 | ADR-007 C10 — every published citation has a verification | Deferred (needs the rendering gate) |
 | ADR-008 S2 — every outbox row carries `kb_id` and `generation_id` | Structural |
-| ADR-008 S3 — deterministic point ids | Deferred (code, not schema) |
-| ADR-008 S5 — queries read only the active generation | Structural (partial unique index + `CHECK (is_active = 0 OR state = 'ready')`) |
-| ADR-008 S1, S4, S6, S7, S8 — commit ordering, idempotency, rebuild, reconciliation, dead letters | Deferred (worker) |
+| ADR-008 S3 — deterministic point ids | Implemented (`point_id`, `chunks` ids; see [Indexing v1](indexing-v1.md)) |
+| ADR-008 S5 — queries read only the active generation | Structural (partial unique index + `CHECK (is_active = 0 OR state = 'ready')`); queries resolve the active generation in code |
+| ADR-008 S1, S4, S6, S7, S8 — commit ordering, idempotency, rebuild, reconciliation, dead letters | Implemented (`indexing` package and `jobs` table; see [Indexing v1](indexing-v1.md)) |
 | ADR-012 — tenant boundary and principal identity | Structural + audited |
 
 ## Decisions taken while writing schema v1
@@ -123,21 +128,23 @@ no `kb_id` column because it is the thing KB scoping points at.
 
 Schema v1 ships `KnowledgeBaseRepository`, `SourceRepository`,
 `DocumentRepository`, `ContentRepository`, `ExtractionRepository`, and
-`EvidenceRepository`. `EvidenceRepository.resolve` joins an anchor to its
-extraction, document, and source in one scoped read; it is the storage half of
-the citation-resolution endpoint. The ingestion service owns import/rescan write
-transactions and the parsing service owns extraction write transactions; both
-use scope-bound repositories. `ExtractionRepository` has no statement that
-changes extraction content, and the database trigger enforces the same rule.
+`EvidenceRepository`; issue #16 adds `JobRepository`, `GenerationRepository`,
+`ChunkRepository`, and `IndexOutboxRepository`. `EvidenceRepository.resolve`
+joins an anchor to its extraction, document, and source in one scoped read; it
+is the storage half of the citation-resolution endpoint. The ingestion service
+owns import/rescan write transactions, the parsing service owns extraction write
+transactions, and the indexing service owns generation and outbox write
+transactions; all use scope-bound repositories. `ExtractionRepository` has no
+statement that changes extraction content, and the database trigger enforces the
+same rule.
 
 ## Not yet implemented
 
 Schema v1 and the repository base are one part of G3. G4 adds the vertical-slice
-services; see [Import](api-v1.md#importing-and-rescanning) and
-[Parsing v1](parsing-v1.md). Still open in G4:
+services; see [Import](api-v1.md#importing-and-rescanning),
+[Parsing v1](parsing-v1.md), and [Indexing v1](indexing-v1.md). Still open in G4:
 
-- Parse and index jobs, retries, and job-state API routes (issue #16).
-- Chunking, embeddings, Qdrant outbox, and retrieval (issues #16, #17).
+- Retrieval over the active generation (issue #17).
 - Answer generation and citation verification (issues #18, #19).
 
 OpenAPI v1 and the service boundary are implemented; see [API v1](api-v1.md) and

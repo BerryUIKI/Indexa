@@ -16,6 +16,18 @@ EXTRACTION_COLUMNS = (
     "offset_encoding_version, page_map, sections_json, tables_json, is_current, created_at"
 )
 
+INDEXABLE_SELECT = (
+    "extractions AS x"
+    " JOIN content_versions AS c"
+    " ON c.tenant_id = x.tenant_id AND c.kb_id = x.kb_id AND c.id = x.content_version_id"
+)
+INDEXABLE_COLUMNS = (
+    "x.id, x.content_version_id, x.parser_name, x.parser_version, x.config_hash, x.text,"
+    " x.text_hash, x.offset_encoding_version, x.page_map, x.sections_json, x.tables_json,"
+    " x.is_current, x.created_at, c.document_id AS document_id, c.source_id AS source_id,"
+    " c.content_hash AS content_hash"
+)
+
 
 class ExtractionRepository(ScopedRepository):
     """Scoped access to the Extractions of one Knowledge Base."""
@@ -43,6 +55,16 @@ class ExtractionRepository(ScopedRepository):
             "content_version_id = ?",
             (content_version_id,),
             order_by="created_at, id",
+        )
+
+    def current_indexable(self) -> list[sqlite3.Row]:
+        """Return current Extractions of current ContentVersions for indexing."""
+        return self._select(
+            INDEXABLE_SELECT,
+            INDEXABLE_COLUMNS,
+            "x.is_current = 1 AND c.is_current = 1",
+            order_by="c.document_id, x.id",
+            alias="x.",
         )
 
     def retire_current(self, content_version_id: str) -> int:

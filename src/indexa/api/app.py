@@ -12,6 +12,7 @@ safe rather than merely strict.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from typing import Any
@@ -21,8 +22,25 @@ from fastapi import Depends, FastAPI
 from indexa import __version__
 from indexa.api import problems
 from indexa.api.config import ApiConfig
-from indexa.api.routes import documents, evidence, health, imports, knowledge_bases, sources
+from indexa.api.routes import (
+    documents,
+    evidence,
+    health,
+    imports,
+    indexes,
+    jobs,
+    knowledge_bases,
+    sources,
+)
 from indexa.api.security import guard
+from indexa.indexing import (
+    BgeM3OnnxEmbedder,
+    Chunker,
+    Embedder,
+    HashingEmbedder,
+    QdrantVectorStore,
+    WorkerLoop,
+)
 from indexa.ingestion.blobs import BlobStore
 from indexa.storage.database import Database
 
@@ -64,6 +82,8 @@ TAGS = [
     {"name": "sources", "description": "Files and locations a Knowledge Base knows about."},
     {"name": "documents", "description": "Documents produced from a Source."},
     {"name": "imports", "description": "Import a file or folder and rescan it."},
+    {"name": "jobs", "description": "Durable import, parse, and index jobs."},
+    {"name": "indexes", "description": "Index generations, outbox state, and repair."},
     {
         "name": "evidence",
         "description": "Resolve a citation anchor to the text it names.",
@@ -71,20 +91,55 @@ TAGS = [
 ]
 
 
-def create_app(config: ApiConfig, *, on_ready: Callable[[], None] | None = None) -> FastAPI:
+def create_app(
+    config: ApiConfig,
+    *,
+    on_ready: Callable[[], None] | None = None,
+    embedder: Embedder | None = None,
+    start_worker: bool = True,
+) -> FastAPI:
     """Build the application.
 
     ``on_ready`` runs once the database is migrated and audited and the process is
-    about to serve. The launcher uses it to announce the bound port.
+    about to serve. The launcher uses it to announce the bound port. The worker
+    loop owns background jobs, outbox maintenance, and startup reconciliation.
     """
     database = Database(config.db_path)
+    blob_store = BlobStore(config.db_path.parent)
+    vector_store = QdrantVectorStore(config.db_path.parent / "qdrant")
+    chunker = Chunker()
+    if embedder is not None:
+        selected_embedder = embedder
+    elif config.model_dir is not None:
+        selected_embedder = BgeM3OnnxEmbedder(config.model_dir)
+    else:
+        selected_embedder = HashingEmbedder()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         database.prepare()
+        stop_event = threading.Event()
+        thread: threading.Thread | None = None
+        if start_worker:
+            loop = WorkerLoop(
+                database, blob_store, vector_store, selected_embedder, chunker=chunker
+            )
+            thread = threading.Thread(
+                target=loop.run_forever,
+                args=(stop_event,),
+                name="indexa-worker",
+                daemon=True,
+            )
+            thread.start()
         if on_ready is not None:
             on_ready()
-        yield
+        try:
+            yield
+        finally:
+            stop_event.set()
+            if thread is not None:
+                thread.join(timeout=10)
+            vector_store.close()
 
     app = _ApiApplication(
         title="Indexa API",
@@ -111,7 +166,10 @@ def create_app(config: ApiConfig, *, on_ready: Callable[[], None] | None = None)
     app.state.database = database
     # Blob refs already start with ``blobs/``; the store root is the directory
     # holding the database, so files land at <database directory>/blobs/<kb>/...
-    app.state.blob_store = BlobStore(config.db_path.parent)
+    app.state.blob_store = blob_store
+    app.state.vector_store = vector_store
+    app.state.embedder = selected_embedder
+    app.state.chunker = chunker
 
     problems.install(app)
 
@@ -122,6 +180,8 @@ def create_app(config: ApiConfig, *, on_ready: Callable[[], None] | None = None)
         documents.router,
         evidence.router,
         imports.router,
+        jobs.router,
+        indexes.router,
     ):
         app.include_router(router, prefix=PREFIX, dependencies=[Depends(guard)])
 

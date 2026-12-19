@@ -29,6 +29,20 @@ class ContentRepository(ScopedRepository):
         """Return one ContentVersion in the current Knowledge Base, or ``None``."""
         return self._select_one(self.VERSIONS, VERSION_COLUMNS, "id = ?", (version_id,))
 
+    def versions_missing_extraction(self) -> list[sqlite3.Row]:
+        """Return current ContentVersions without a current Extraction."""
+        rows = self._select(
+            "content_versions AS v"
+            " LEFT JOIN extractions AS x"
+            " ON x.tenant_id = v.tenant_id AND x.kb_id = v.kb_id"
+            " AND x.content_version_id = v.id AND x.is_current = 1",
+            "v.id, v.document_id, v.source_id",
+            "v.is_current = 1 AND x.id IS NULL",
+            order_by="v.document_id, v.id",
+            alias="v.",
+        )
+        return rows
+
     def current_versions(self) -> list[sqlite3.Row]:
         """Return the current ContentVersion of every Document in scope."""
         return self._select(

@@ -8,6 +8,7 @@ from fastapi import Depends, Request
 
 from indexa.api.problems import not_found
 from indexa.domain.scope import Scope, TenantScope
+from indexa.indexing import Chunker, Embedder, VectorStore
 from indexa.ingestion.blobs import BlobStore
 from indexa.storage.database import Database, DatabaseSession
 
@@ -30,6 +31,30 @@ def get_blob_store(request: Request) -> BlobStore:
 
 
 BlobStoreDep = Annotated[BlobStore, Depends(get_blob_store)]
+
+
+def get_vector_store(request: Request) -> VectorStore:
+    """Return the process-owned Qdrant adapter."""
+    return request.app.state.vector_store
+
+
+VectorStoreDep = Annotated[VectorStore, Depends(get_vector_store)]
+
+
+def get_embedder(request: Request) -> Embedder:
+    """Return the configured embedding tier."""
+    return request.app.state.embedder
+
+
+EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
+
+
+def get_chunker(request: Request) -> Chunker:
+    """Return the configured chunker."""
+    return request.app.state.chunker
+
+
+ChunkerDep = Annotated[Chunker, Depends(get_chunker)]
 
 
 def open_scope(session: DatabaseSession, kb_id: str) -> Scope:

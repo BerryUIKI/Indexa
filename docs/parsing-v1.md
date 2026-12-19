@@ -95,9 +95,9 @@ raises `ParseError` with a stable `reason`:
 | `content-mismatch` | Stored bytes no longer match the version hash |
 | `unsupported-hash-algo` | ContentVersion hash algorithm is not `sha256` |
 
-Limits are part of `config_hash`. Failure visibility in persisted job state
-arrives with the jobs table in issue #16; until then a caller receives the typed
-`ParseError` reason directly.
+Limits are part of `config_hash`. A parse job records each failure's stable
+reason in its checkpoint and result, so a failed document is visible without
+stopping the rest of the batch ([Indexing v1](indexing-v1.md)).
 
 ## Reading bytes and writing the extraction
 
@@ -124,6 +124,5 @@ the exact parser and `pdfminer.six` versions that produce corpus digests.
 
 ## Not here yet
 
-- Persisted parse jobs, retries, and job-state UI (issue #16).
-- Indexing, chunks, and embeddings (issue #16).
 - Office formats, URLs, OCR, and complex table layout (MVP-1; ADR-009).
+- A parse-job retry UI; jobs and their failures are visible through the API.

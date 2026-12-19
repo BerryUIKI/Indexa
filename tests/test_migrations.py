@@ -24,8 +24,8 @@ def test_upgrade_applies_schema_v1_and_additive_migrations(tmp_path: Path) -> No
     connection = connection_module.connect(tmp_path / "indexa.db")
     applied = upgrade(connection)
 
-    assert [migration.version for migration in applied] == [1, 2, 3]
-    assert current_version(connection) == 3
+    assert [migration.version for migration in applied] == [1, 2, 3, 4]
+    assert current_version(connection) == 4
     assert "knowledge_bases" in _tables(connection)
     assert "index_outbox" in _tables(connection)
 
@@ -35,7 +35,7 @@ def test_upgrade_is_idempotent(tmp_path: Path) -> None:
     upgrade(connection)
 
     assert upgrade(connection) == []
-    assert current_version(connection) == 3
+    assert current_version(connection) == 4
 
 
 def test_upgrade_records_checksum(tmp_path: Path) -> None:
@@ -75,7 +75,7 @@ def test_failed_migration_rolls_back(tmp_path: Path) -> None:
     with pytest.raises(MigrationError, match=f"migration {next_version} failed"):
         upgrade(connection, directory=migrations_copy)
 
-    assert current_version(connection) == 3
+    assert current_version(connection) == 4
     assert "broken" not in _tables(connection)
 
 

@@ -10,10 +10,11 @@ milliseconds, which stays an implementation detail of the storage layer.
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from indexa.storage.rows import RowLike
 
@@ -37,6 +38,11 @@ SourceState = Literal[
 ]
 QuoteStatus = Literal["ok", "invalid"]
 InvalidReason = Literal["span-out-of-range", "quote-hash-mismatch", "unsupported-hash-algo"]
+JobKind = Literal["import", "parse", "index"]
+JobState = Literal["queued", "running", "succeeded", "failed"]
+GenerationState = Literal["building", "ready", "failed", "retired"]
+OutboxOp = Literal["upsert", "delete", "drop_collection"]
+OutboxState = Literal["pending", "leased", "applied", "dead"]
 
 
 def timestamp(milliseconds: int) -> datetime:
@@ -227,3 +233,171 @@ class EvidenceResolution(BaseModel):
     page_start: int | None
     page_end: int | None
     section_path: str | None
+
+
+class JobRequest(BaseModel):
+    """Start a durable import, parse, or index job."""
+
+    kind: JobKind = Field(description="Job kind: import, parse, or index.")
+    path: str | None = Field(
+        default=None,
+        description="Absolute source path, required when kind is import.",
+    )
+    storage_mode: StorageMode = Field(
+        default="managed", description="Storage mode for an import job's new Sources."
+    )
+    keep_snapshot: bool = Field(
+        default=False, description="Linked snapshot flag for an import job."
+    )
+    content_version_id: str | None = Field(
+        default=None,
+        description="Optional ContentVersion for a parse job; omitted parses every current "
+        "version that has no current Extraction.",
+    )
+
+    @model_validator(mode="after")
+    def _check_kind_fields(self) -> JobRequest:
+        if self.kind == "import":
+            if self.path is None or not self.path.strip():
+                raise ValueError("an import job requires a non-empty path")
+        elif self.path is not None:
+            raise ValueError("path is only accepted for import jobs")
+        if self.kind == "parse":
+            if self.content_version_id is not None and not self.content_version_id.strip():
+                raise ValueError("content_version_id must be non-empty when supplied")
+        elif self.content_version_id is not None:
+            raise ValueError("content_version_id is only accepted for parse jobs")
+        return self
+
+
+class JobSummary(BaseModel):
+    """Visible state of one durable background job."""
+
+    id: str
+    kind: JobKind
+    state: JobState
+    progress: int
+    total: int
+    attempts: int
+    error: str | None
+    created_at: datetime
+    started_at: datetime | None
+    updated_at: datetime
+    finished_at: datetime | None
+
+    @classmethod
+    def from_row(cls, row: RowLike) -> JobSummary:
+        return cls(
+            id=row["id"],
+            kind=row["kind"],
+            state=row["state"],
+            progress=row["progress"],
+            total=row["total"],
+            attempts=row["attempts"],
+            error=row["error"],
+            created_at=timestamp(row["created_at"]),
+            started_at=timestamp(row["started_at"]) if row["started_at"] is not None else None,
+            updated_at=timestamp(row["updated_at"]),
+            finished_at=timestamp(row["finished_at"]) if row["finished_at"] is not None else None,
+        )
+
+
+class JobDetail(JobSummary):
+    """A job with its persisted result payload."""
+
+    result: dict[str, Any]
+
+    @classmethod
+    def from_row(cls, row: RowLike) -> JobDetail:
+        summary = JobSummary.from_row(row)
+        return cls(
+            **summary.model_dump(),
+            result=json.loads(row["result"] or "{}"),
+        )
+
+
+class GenerationSummary(BaseModel):
+    """One IndexGeneration."""
+
+    id: str
+    embedding_model: str
+    dimensions: int
+    chunker_version: str
+    state: GenerationState
+    is_active: bool
+    created_at: datetime
+    activated_at: datetime | None
+
+    @classmethod
+    def from_row(cls, row: RowLike) -> GenerationSummary:
+        return cls(
+            id=row["id"],
+            embedding_model=row["embedding_model"],
+            dimensions=row["dimensions"],
+            chunker_version=row["chunker_version"],
+            state=row["state"],
+            is_active=bool(row["is_active"]),
+            created_at=timestamp(row["created_at"]),
+            activated_at=timestamp(row["activated_at"])
+            if row["activated_at"] is not None
+            else None,
+        )
+
+
+class OutboxCounts(BaseModel):
+    pending: int
+    leased: int
+    applied: int
+    dead: int
+
+
+class OutboxEntry(BaseModel):
+    """One outbox row, exposed for visible dead letters."""
+
+    id: int
+    generation_id: str
+    op: OutboxOp
+    chunk_id: str | None
+    payload_hash: str | None
+    state: OutboxState
+    attempts: int
+    available_at: datetime
+    created_at: datetime
+    applied_at: datetime | None
+
+    @classmethod
+    def from_row(cls, row: RowLike) -> OutboxEntry:
+        return cls(
+            id=row["id"],
+            generation_id=row["generation_id"],
+            op=row["op"],
+            chunk_id=row["chunk_id"],
+            payload_hash=row["payload_hash"],
+            state=row["state"],
+            attempts=row["attempts"],
+            available_at=timestamp(row["available_at"]),
+            created_at=timestamp(row["created_at"]),
+            applied_at=timestamp(row["applied_at"]) if row["applied_at"] is not None else None,
+        )
+
+
+class IndexStatus(BaseModel):
+    """Visible index state for one Knowledge Base."""
+
+    active: GenerationSummary | None
+    generations: list[GenerationSummary]
+    outbox: OutboxCounts
+    dead_letters: list[OutboxEntry]
+
+
+class RetryDeadLetters(BaseModel):
+    requeued: int
+
+
+class ReconcileResult(BaseModel):
+    generation_id: str | None
+    expected: int
+    actual: int
+    missing: int
+    orphaned: int
+    repaired: int
