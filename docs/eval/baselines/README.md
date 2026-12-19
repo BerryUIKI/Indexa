@@ -34,9 +34,9 @@ A dash in the metrics table means **undefined for this run**, never zero.
 ## Publishing rules
 
 1. **The corpus must be complete.** `python -m indexa_eval score` refuses to
-   score against an incomplete manifest. Corpus `v1` currently has the synthetic
-   slice only; public and private documents must be added and the manifest
-   updated before any baseline can exist. This is deliberate.
+   score against an incomplete manifest. Corpus `v1` has the synthetic and public
+   slices (50 of 60 documents); the private slice must be recorded in the manifest
+   before any baseline can exist. This is deliberate.
 2. **Agreement must be recorded.** Cohen's κ ≥ 0.70 on the 20% overlap sample
    (ADR-011 §3.3), or an explicitly labelled self-agreement figure. Measure it
    with `python -m indexa_eval agreement`; the command fails below target and
