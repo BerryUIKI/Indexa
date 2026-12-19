@@ -33,6 +33,8 @@ self-hosted server edition planned.
   the Tauri shell and the Python core, and the restart and cleanup guarantees.
 - [Evaluation](docs/eval/annotation-guide.md): the annotation rubric for CIT-2/3/4,
   the [baseline policy](docs/eval/baselines/README.md), the
+  [post-G4 experiment plan](docs/eval/experiment-plan.md) and its
+  [issue drafts](docs/eval/experiment-issues.md), the
   [public-slice provenance](docs/eval/public-slice.md), and the
   [private-slice procedure](docs/eval/private-slice.md).
 - [MVP scope](docs/mvp-scope.md): MVP-0/1/2 boundaries, exit criteria, and
