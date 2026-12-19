@@ -109,8 +109,9 @@ def create_app(config: ApiConfig, *, on_ready: Callable[[], None] | None = None)
     )
     app.state.config = config
     app.state.database = database
-    # Blobs live beside the database: <database directory>/blobs/<kb_id>/...
-    app.state.blob_store = BlobStore(config.db_path.parent / "blobs")
+    # Blob refs already start with ``blobs/``; the store root is the directory
+    # holding the database, so files land at <database directory>/blobs/<kb>/...
+    app.state.blob_store = BlobStore(config.db_path.parent)
 
     problems.install(app)
 

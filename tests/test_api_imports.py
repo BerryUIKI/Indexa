@@ -7,6 +7,7 @@ one KB must never be observable through another.
 
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 from collections.abc import Callable
 from pathlib import Path
@@ -91,6 +92,29 @@ def test_import_with_linked_storage_reports_the_mode(
     assert response.json()["storage_mode"] == "linked"
     version = db.execute("SELECT origin, blob_ref FROM content_versions").fetchone()
     assert version["origin"] == "linked" and version["blob_ref"] is None
+
+
+def test_a_managed_import_stores_blobs_beside_the_database(
+    api: TestClient,
+    auth: dict[str, str],
+    make_kb: Callable[[str], str],
+    tmp_path: Path,
+) -> None:
+    make_kb("kb-a")
+    folder = tmp_path / "docs"
+    data = b"managed bytes live in the data directory"
+    _write(folder / "notes.txt", data.decode("utf-8"))
+
+    response = api.post(
+        "/v1/knowledge-bases/kb-a/imports",
+        json={"path": str(folder), "storage_mode": "managed"},
+        headers=auth,
+    )
+
+    assert response.status_code == 200
+    digest = hashlib.sha256(data).hexdigest()
+    stored = tmp_path / "blobs" / "kb-a" / digest[:2] / digest
+    assert stored.read_bytes() == data
 
 
 def test_a_relative_path_is_an_invalid_import_path_problem(
